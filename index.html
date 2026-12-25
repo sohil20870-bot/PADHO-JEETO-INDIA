@@ -232,7 +232,7 @@
       </div>
     </section>
 
-    <!-- 5. GAMING STUDY & QUIZ ARENA -->
+    <!-- 5. GAMING STUDY, QUIZ & AI MADAM ARENA -->
     <section id="studyScreen" class="hidden space-y-5">
       <div class="glass-card p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
         <div>
@@ -242,33 +242,94 @@
         <button onclick="showScreen('classScreen')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-slate-300 font-semibold">Change Class</button>
       </div>
 
-      <!-- Subject Tabs -->
-      <div class="flex flex-wrap gap-2" id="subjectButtons">
-        <button onclick="loadQuiz('Science & GK')" class="bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">🔬 Science & GK</button>
-        <button onclick="loadQuiz('Mathematics')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">📐 Mathematics</button>
-        <button onclick="loadQuiz('Computer & IT')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">💻 Computer & IT</button>
-        <button onclick="loadQuiz('English & Hindi')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">📚 English & Hindi</button>
+      <!-- Mode Switcher: Quiz vs AI Madam -->
+      <div class="grid grid-cols-2 gap-3">
+        <button id="tabQuizBtn" onclick="switchArenaMode('quiz')" class="bg-amber-400 text-slate-950 font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg transition">
+          🎮 Gaming Quiz (+XP)
+        </button>
+        <button id="tabMadamBtn" onclick="switchArenaMode('madam')" class="bg-gradient-to-r from-pink-600 to-purple-600 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg border border-pink-400/40 transition">
+          👩‍🏫 AI Madam Se Sawal Poochein
+        </button>
       </div>
 
-      <!-- Live Quiz Card -->
-      <div class="glass-card p-6 rounded-3xl space-y-4 shadow-xl">
-        <div class="flex justify-between items-center">
-          <span class="text-xs font-bold text-amber-300" id="quizSubjectLabel">Subject: Science & GK</span>
-          <span class="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">+20 XP per Win</span>
+      <!-- MODE A: GAMING QUIZ -->
+      <div id="quizArenaBox" class="space-y-4">
+        <div class="flex flex-wrap gap-2" id="subjectButtons">
+          <button onclick="loadQuiz('Science & GK')" class="bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">🔬 Science & GK</button>
+          <button onclick="loadQuiz('Mathematics')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">📐 Mathematics</button>
+          <button onclick="loadQuiz('Computer & IT')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">💻 Computer & IT</button>
+          <button onclick="loadQuiz('English & Hindi')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">📚 English & Hindi</button>
         </div>
-        <h3 class="text-base sm:text-lg font-bold text-white" id="questionText">Question loading...</h3>
-        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        <p id="quizFeedback" class="text-sm font-bold text-center hidden pt-2"></p>
+
+        <div class="glass-card p-6 rounded-3xl space-y-4 shadow-xl">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-amber-300" id="quizSubjectLabel">Subject: Science & GK</span>
+            <span class="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">+20 XP per Win</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-white" id="questionText">Question loading...</h3>
+          <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <p id="quizFeedback" class="text-sm font-bold text-center hidden pt-2"></p>
+        </div>
+      </div>
+
+      <!-- MODE B: AI MADAM LIVE DOUBT SOLVER -->
+      <div id="aiMadamBox" class="hidden glass-card p-5 rounded-3xl space-y-4 border border-pink-500/30 shadow-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/80 pb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg">👩‍🏫</div>
+            <div>
+              <h3 class="font-extrabold text-base text-white flex items-center gap-1.5">
+                Priya Madam (AI Teacher)
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              </h3>
+              <p class="text-[11px] text-pink-300">Koi bhi sawal poochein—Madam bolkar samjhayengi!</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="voiceToggleBtn" onclick="toggleMadamVoice()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl">
+              🔊 Voice: ON
+            </button>
+            <button onclick="openToolsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl" title="Optional API Key">
+              ⚙️ Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div id="madamChatHistory" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+          <div class="bg-indigo-950/70 border border-indigo-500/30 rounded-2xl p-3.5 text-xs sm:text-sm text-indigo-100">
+            <strong class="text-pink-400 block mb-1">👩‍🏫 Priya Madam:</strong>
+            Namaste beta! Main aapki AI Madam hoon. Aap mujhse Science, Maths, English, GK ya kisi bhi chapter ka sawal neeche likh kar ya 🎤 mic dabakar pooch sakte hain!
+          </div>
+        </div>
+
+        <!-- Quick Sample Questions -->
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="quickAskMadam('Photosynthesis kya hota hai?')" class="bg-slate-800 hover:bg-pink-600/30 text-[11px] text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🌱 Photosynthesis kya hai?</button>
+          <button onclick="quickAskMadam('Newton ke teeno niyam bataiye')" class="bg-slate-800 hover:bg-pink-600/30 text-[11px] text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🍎 Newton ke niyam</button>
+          <button onclick="quickAskMadam('Tense kitne prakar ke hote hain?')" class="bg-slate-800 hover:bg-pink-600/30 text-[11px] text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">📘 Tense ke prakar</button>
+        </div>
+
+        <!-- Question Input & Mic -->
+        <div class="flex gap-2 pt-1">
+          <button onclick="startVoiceQuestion()" id="micBtn" class="bg-pink-600 hover:bg-pink-500 text-white px-3.5 py-3 rounded-xl font-bold text-sm shrink-0 shadow" title="Bolkar Sawal Poochein">
+            🎤
+          </button>
+          <input type="text" id="madamQuestionInput" onkeypress="if(event.key==='Enter') askAiMadam()" placeholder="Madam se apna sawal poochein..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:border-pink-400 focus:outline-none" />
+          <button onclick="askAiMadam()" class="bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-90 text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm shrink-0 shadow-lg">
+            Poochein 🚀
+          </button>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- STUDY TOOLS MODAL -->
+  <!-- STUDY TOOLS & OPTIONAL GEMINI API KEY MODAL -->
   <div id="toolsModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="text-lg font-extrabold text-white">🛠️ Quick Study Tools</h3>
+        <h3 class="text-lg font-extrabold text-white">🛠️ Study Tools & AI Settings</h3>
         <button onclick="closeToolsModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
       <div class="space-y-2">
@@ -279,6 +340,14 @@
         </div>
         <p id="calcResult" class="text-sm font-bold text-emerald-400"></p>
       </div>
+      <div class="pt-3 border-t border-slate-700 space-y-2">
+        <label class="text-xs text-pink-300 font-semibold">Optional: Free Gemini API Key (Unlimited AI Madam Answers ke liye):</label>
+        <div class="flex gap-2">
+          <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <button onclick="saveGeminiKey()" class="bg-pink-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Save</button>
+        </div>
+        <p class="text-[11px] text-slate-400">Bina API key ke bhi AI Madam basic sawalon aur math ke jawab dengi.</p>
+      </div>
     </div>
   </div>
 
@@ -286,9 +355,10 @@
     © 2026 Padho Jeeto India • Made for Indian Students 🇮🇳
   </footer>
 
-  <!-- COMPLETE JAVASCRIPT LOGIC -->
+  <!-- COMPLETE JAVASCRIPT LOGIC WITH AI MADAM -->
   <script>
     let currentOtp = "";
+    let madamVoiceOn = true;
     let userState = {
       name: "Student",
       contact: "",
@@ -453,6 +523,21 @@
       loadQuiz("Science & GK");
     }
 
+    function switchArenaMode(mode) {
+      if (mode === "quiz") {
+        document.getElementById("quizArenaBox").classList.remove("hidden");
+        document.getElementById("aiMadamBox").classList.add("hidden");
+        document.getElementById("tabQuizBtn").className = "bg-amber-400 text-slate-950 font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg";
+        document.getElementById("tabMadamBtn").className = "bg-slate-800 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm border border-slate-700";
+      } else {
+        document.getElementById("quizArenaBox").classList.add("hidden");
+        document.getElementById("aiMadamBox").classList.remove("hidden");
+        document.getElementById("tabMadamBtn").className = "bg-gradient-to-r from-pink-600 to-purple-600 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg";
+        document.getElementById("tabQuizBtn").className = "bg-slate-800 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm border border-slate-700";
+        speakMadamText(`Namaste ${userState.name}! Bataiye aaj kya padhna hai?`);
+      }
+    }
+
     function loadQuiz(subject) {
       currentSubject = subject;
       qIndex = 0;
@@ -494,6 +579,106 @@
         qIndex++;
         renderQuestion();
       }, 1300);
+    }
+
+    // --- AI MADAM LOGIC (TEXT + FEMALE VOICE + GEMINI SUPPORT) ---
+    function toggleMadamVoice() {
+      madamVoiceOn = !madamVoiceOn;
+      const btn = document.getElementById("voiceToggleBtn");
+      btn.innerText = madamVoiceOn ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+      if (!madamVoiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function speakMadamText(text) {
+      if (!madamVoiceOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = userState.lang === "English" ? "en-IN" : "hi-IN";
+      utter.pitch = 1.2;
+      utter.rate = 0.98;
+      const voices = window.speechSynthesis.getVoices();
+      const femaleVoice = voices.find(v => (v.lang.includes("hi") || v.lang.includes("IN")) && (v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("heera") || v.name.toLowerCase().includes("swara") || v.name.toLowerCase().includes("google")));
+      if (femaleVoice) utter.voice = femaleVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function quickAskMadam(q) {
+      document.getElementById("madamQuestionInput").value = q;
+      askAiMadam();
+    }
+
+    function startVoiceQuestion() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert("Aapke browser mein voice mic support nahi hai, kripya type karke poochein.");
+      const rec = new SpeechRec();
+      rec.lang = userState.lang === "English" ? "en-IN" : "hi-IN";
+      document.getElementById("micBtn").innerText = "🛑";
+      rec.onresult = (e) => {
+        document.getElementById("madamQuestionInput").value = e.results[0][0].transcript;
+        document.getElementById("micBtn").innerText = "🎤";
+        askAiMadam();
+      };
+      rec.onerror = () => { document.getElementById("micBtn").innerText = "🎤"; };
+      rec.start();
+    }
+
+    async function askAiMadam() {
+      const input = document.getElementById("madamQuestionInput");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+
+      const chatBox = document.getElementById("madamChatHistory");
+      chatBox.innerHTML += `<div class="bg-slate-800 border border-slate-700 rounded-2xl p-3 text-xs sm:text-sm text-white ml-6 text-right"><strong class="text-amber-300 block mb-0.5">🧑‍🎓 ${userState.name}:</strong>${q}</div>`;
+      
+      const loadingId = "madam_load_" + Date.now();
+      chatBox.innerHTML += `<div id="${loadingId}" class="bg-indigo-950/70 border border-pink-500/30 rounded-2xl p-3 text-xs text-pink-300 mr-6">👩‍🏫 Priya Madam soch rahi hain...</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const reply = await generateMadamReply(q);
+      document.getElementById(loadingId).innerHTML = `<strong class="text-pink-400 block mb-1">👩‍🏫 Priya Madam:</strong>${reply}`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+      userState.xp += 5;
+      document.getElementById("xpCount").innerText = userState.xp;
+      speakMadamText(reply);
+    }
+
+    async function generateMadamReply(q) {
+      const apiKey = localStorage.getItem("pji_gemini_key");
+      if (apiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `You are Priya Madam, a friendly Indian school teacher for ${userState.userClass}. Answer in ${userState.lang} language in 3-4 simple sentences so a student understands easily. Question: ${q}` }] }]
+            })
+          });
+          const data = await res.json();
+          if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+            return data.candidates[0].content.parts[0].text;
+          }
+        } catch (e) {}
+      }
+
+      const lower = q.toLowerCase();
+      if (lower.includes("photosynthesis")) return "Beta, Photosynthesis woh prakriya hai jisme hare paudhe surya ki roshni (sunlight), paani aur carbon dioxide ki madad se apna khana banate hain aur oxygen chhodte hain!";
+      if (lower.includes("newton")) return "Newton ke 3 niyam hain: 1) Koi vastu tab tak nahi hilti jab tak us par bal na lage. 2) Force = Mass × Acceleration (F=ma). 3) Har kriya ke barabar aur vipreet pratikriya hoti hai!";
+      if (lower.includes("tense")) return "English grammar mein Tense 3 prakar ke hote hain: Present Tense (Vartaman), Past Tense (Bhootkal), aur Future Tense (Bhavishyakal). Har ek ke 4 bhaag hote hain!";
+      if (lower.includes("cpu")) return "CPU ka full form Central Processing Unit hai. Isse computer ka dimaag (Brain of Computer) bhi kehte hain!";
+      if (/^[0-9+\-*/().\s]+$/.test(lower)) {
+        try { return `Beta, is ganit ke sawal ka sahi jawab ${Function("return " + lower)()} hai!`; } catch {}
+      }
+      return `Bahut achha sawal hai ${userState.name}! '${q}' ko samajhne ke liye iske mukhya formula aur paribhasha ko dhyan se dekhein. (Tip: Upar ⚙️ Key button mein apni free Gemini API key daalne par main aapke har chapter ke kisi bhi sawal ka poora detail jawab de sakungi!)`;
+    }
+
+    function saveGeminiKey() {
+      const k = document.getElementById("geminiKeyInput").value.trim();
+      if (k) {
+        localStorage.setItem("pji_gemini_key", k);
+        alert("Gemini API Key save ho gayi hai! Ab AI Madam har sawal ka jawab dengi.");
+        closeToolsModal();
+      }
     }
 
     function openToolsModal() { document.getElementById("toolsModal").classList.remove("hidden"); }
