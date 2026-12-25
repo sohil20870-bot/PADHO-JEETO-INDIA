@@ -534,9 +534,21 @@
 
     async function getGlobalTeacherAnswer(q) {
       const apiKey = localStorage.getItem("pji_gemini_key");
-      const prompt = `You are a world-class ${state.teacher === "Mam" ? "female class teacher (AI Mam)" : "male class teacher (AI Master)"} teaching on a classroom blackboard. Field: ${state.field}. Student Name: ${state.user.name}. Explain the answer clearly in bullet points or steps on the blackboard in ONLY ${state.lang} language. Question: ${q}`;
+      const teacherName = state.teacher === "Mam" ? "AI Mam (Madam ji)" : "AI Master (Master ji)";
+      const prompt = `You are ${teacherName}, an expert classroom teacher writing on a blackboard for student ${state.user.name}. Education Field: ${state.field}. Write a clear, step-by-step blackboard explanation in ONLY ${state.lang} language (use native script for Hindi/Urdu/Arabic/Indian languages, Roman script for Hinglish, English for English). Use bullet points. Question: ${q}`;
 
-      // 1. If Gemini Key is present
+      // 1. Direct Math Solver (Instant)
+      const cleanMath = q.replace(/[=?]/g, "").trim();
+      if (/^[0-9+\-*/().\s]+$/.test(cleanMath)) {
+        try {
+          const val = Function("return " + cleanMath)();
+          if (!isNaN(val)) {
+            return `📌 Step 1: Sawal = ${cleanMath}\n📌 Step 2: Calculation = ${val}\n✅ Final Answer: ${val}`;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Try User's Gemini API Key (if saved)
       if (apiKey) {
         for (const model of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]) {
           try {
@@ -553,38 +565,50 @@
         }
       }
 
-      // 2. Built-in Math Solver
-      const cleanMath = q.replace(/[=?]/g, "").trim();
-      if (/^[0-9+\-*/().\s]+$/.test(cleanMath)) {
-        try {
-          const val = Function("return " + cleanMath)();
-          if (!isNaN(val)) {
-            return `📌 Step 1: Sawal = ${cleanMath}\n📌 Step 2: Calculation karne par sahi jawab = ${val}\n✅ Final Answer: ${val}`;
+      // 3. FREE Built-in AI Teacher Brain (Works WITHOUT any API Key in ALL World Languages!)
+      try {
+        const freeAiRes = await fetch("https://text.pollinations.ai/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [
+              { role: "system", content: `You are ${teacherName} teaching ${state.field} on a classroom blackboard. Answer clearly in bullet points in ONLY ${state.lang} language.` },
+              { role: "user", content: q }
+            ],
+            model: "openai"
+          })
+        });
+        if (freeAiRes.ok) {
+          const aiText = await freeAiRes.text();
+          if (aiText && aiText.trim().length > 5 && !aiText.includes("<!DOCTYPE")) {
+            return aiText.trim();
           }
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
 
-      // 3. Built-in World Knowledge + Live Wikipedia Engine (Works WITHOUT any API Key!)
-      const topic = q.replace(/what is|explain|define|kya hai|kya hota hai|batao|bataiye|samjhaiye|about|\?/gi, "").trim();
+      // 4. Multi-Language Wikipedia Fallback (Hindi + English)
+      const topic = q.replace(/what is|explain|define|kya hai|kya hota hai|batao|bataiye|samjhaiye|kaun hai|kab hua|about|\?/gi, "").trim();
       if (topic.length > 1) {
-        try {
-          const searchRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&format=json&origin=*`);
-          const searchData = await searchRes.json();
-          const bestTitle = searchData?.query?.search?.[0]?.title;
-          if (bestTitle) {
-            const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`);
-            if (sumRes.ok) {
-              const sumData = await sumRes.json();
-              if (sumData.extract) {
-                const lines = sumData.extract.split(". ").slice(0, 4);
-                return `📌 Topic: ${sumData.title} (${state.field})\n\n` + lines.map((l, i) => `• Point ${i + 1}: ${l.trim()}.`).join("\n");
+        for (const wikiLang of ["hi", "en"]) {
+          try {
+            const searchRes = await fetch(`https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&format=json&origin=*`);
+            const searchData = await searchRes.json();
+            const bestTitle = searchData?.query?.search?.[0]?.title;
+            if (bestTitle) {
+              const sumRes = await fetch(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`);
+              if (sumRes.ok) {
+                const sumData = await sumRes.json();
+                if (sumData.extract) {
+                  const lines = sumData.extract.split(". ").slice(0, 4);
+                  return `📌 Topic: ${sumData.title} (${state.field})\n\n` + lines.map((l, i) => `• Point ${i + 1}: ${l.trim()}.`).join("\n");
+                }
               }
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
       }
 
-      return `📌 Topic: ${q}\n• Field: ${state.field}\n• Beta ${state.user.name}, is topic ko gehrai se samajhne ke liye upar ⚙️ icon mein apni free Google Gemini API key save karein—uske baad ${state.teacher === "Mam" ? "AI Mam" : "AI Master"} duniya ke har subject ka poora detail blackboard par likh kar samjhayenge!`;
+      return `📌 Topic: ${q}\n• Field: ${state.field}\n• Kripya internet connection check karein ya sawal ko thoda aur saaf likh kar poochein!`;
     }
 
     // VOICE & MIC
