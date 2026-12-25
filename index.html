@@ -3,702 +3,563 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Padho Jeeto India - All-India Schools, Books & Gaming Study App</title>
+  <title>Padho Jeeto India - All-India Schools, Madarsas, Books & AI Teacher</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f8fafc; }
     .gaming-bg { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e3a8a 100%); }
-    .glass-card { background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+    .glass-card { background: rgba(30, 41, 59, 0.94); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
     .neon-btn { background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%); }
     .neon-btn:hover { opacity: 0.95; transform: translateY(-1px); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP GAMING HEADER -->
+  <!-- TOP HEADER -->
   <header class="gaming-bg border-b border-indigo-500/30 p-3.5 sticky top-0 z-50 shadow-xl">
     <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-2">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goDashboard()">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
         <div class="w-10 h-10 rounded-xl bg-amber-400 text-indigo-950 flex items-center justify-center text-2xl font-extrabold shadow">🎓</div>
         <div>
           <h1 class="font-extrabold text-base sm:text-lg tracking-wide text-white">PADHO JEETO INDIA</h1>
-          <p class="text-[11px] text-indigo-200">All-India Schools • Books • Gaming Study</p>
+          <p class="text-[11px] text-indigo-200">Schools • Madarsas • Books • AI Teacher</p>
         </div>
       </div>
 
-      <!-- User Stats & Quick Actions -->
-      <div id="topStatsBar" class="hidden flex items-center gap-2 sm:gap-3">
-        <button onclick="openToolsModal()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
-          🛠️ <span class="hidden sm:inline">Study Tools</span>
+      <div id="topStatsBar" class="hidden flex items-center gap-2">
+        <button onclick="openSettingsModal()" class="bg-pink-500/20 border border-pink-400/40 text-pink-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+          ⚙️ API Key
         </button>
-        <button onclick="showScreen('langScreen')" class="bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold" id="activeLangBadge">
+        <button onclick="showScreen('langScreen')" id="activeLangBadge" class="bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
           🌐 Hinglish
         </button>
-        <div class="bg-amber-400 text-slate-950 font-extrabold px-3 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1 shadow">
+        <div class="bg-amber-400 text-slate-950 font-extrabold px-3 py-1 rounded-full text-xs flex items-center gap-1 shadow">
           ⚡ <span id="xpCount">50</span> XP
         </div>
-        <button onclick="logoutUser()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Exit</button>
+        <button onclick="logoutUser()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Logout</button>
       </div>
     </div>
   </header>
 
-  <!-- ADSTERRA TOP AD SLOT -->
-  <div class="max-w-5xl mx-auto w-full px-4 mt-3 text-center">
-    <div id="adsterra-top" class="rounded-xl overflow-hidden flex justify-center">
-      <script data-cfasync="false" src="https://bicea.org/14/0d9d63dd9668c49145f5c830f0f245c8"></script>
-    </div>
-  </div>
-
-  <!-- MAIN APP AREA -->
   <main class="flex-grow max-w-5xl mx-auto w-full p-4">
 
-    <!-- 1. INSTANT ON-SCREEN OTP LOGIN SCREEN -->
-    <section id="loginScreen" class="max-w-md mx-auto glass-card rounded-3xl p-6 mt-4 shadow-2xl">
-      <div class="text-center mb-5">
-        <span class="inline-block bg-amber-400/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-2">🇮🇳 Bharat Ka No.1 Gaming Study App</span>
-        <h2 class="text-2xl font-extrabold text-white">Player Login</h2>
-        <p class="text-xs text-slate-400 mt-1">Raat ho ya din—OTP seedha aapki screen par aayega!</p>
+    <!-- 1. PERMANENT LOGIN (NAME + NUMBER + PASSWORD) -->
+    <section id="loginScreen" class="max-w-md mx-auto glass-card rounded-3xl p-6 mt-4 shadow-2xl space-y-4">
+      <div class="text-center">
+        <span class="inline-block bg-amber-400/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-2">🇮🇳 Bharat Ka No.1 Study App</span>
+        <h2 class="text-2xl font-extrabold text-white">Student Login</h2>
+        <p class="text-xs text-slate-400 mt-1">Ek baar login karein—phone mein hamesha login rahega!</p>
       </div>
-
-      <!-- On-Screen Live OTP Notification Box -->
-      <div id="onScreenOtpAlert" class="hidden mb-4 bg-emerald-950/90 border-2 border-emerald-400 rounded-2xl p-3.5 text-center animate-bounce">
-        <p class="text-xs text-emerald-300 font-semibold">📩 Instant OTP Message (No Network Delay):</p>
-        <p class="text-2xl font-extrabold text-white tracking-widest my-1" id="generatedOtpDisplay">4829</p>
-        <button type="button" onclick="autoFillOtp()" class="bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-1.5 rounded-lg shadow">
-          ⚡ Auto-Fill OTP & Verify
-        </button>
-      </div>
-
-      <div id="loginStep1" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Student / Player Name</label>
-          <input type="text" id="inputName" placeholder="Apna naam likhein..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Mobile Number ya Gmail ID</label>
-          <input type="text" id="inputContact" placeholder="9876543210 ya student@gmail.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none" />
-        </div>
-        <button onclick="sendInstantOtp()" class="w-full neon-btn text-white font-bold py-3.5 rounded-xl shadow-lg transition">
-          Send Instant OTP 📲
-        </button>
-        <button onclick="guestDirectLogin()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold py-2.5 rounded-xl border border-slate-700">
-          ⚡ Direct Guest Login (Bina OTP Ke Test Karein)
-        </button>
-      </div>
-
-      <div id="loginStep2" class="hidden space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">4-Digit OTP Daalein</label>
-          <input type="number" id="inputOtp" placeholder="****" class="w-full bg-slate-900 border border-amber-400 rounded-xl px-4 py-3 text-center text-xl font-bold tracking-widest text-amber-300 focus:outline-none" />
-        </div>
-        <button onclick="verifyOtp()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg">
-          Verify OTP & Enter Game 🚀
-        </button>
-      </div>
-    </section>
-
-    <!-- 2. LANGUAGE SELECTION SCREEN -->
-    <section id="langScreen" class="hidden max-w-lg mx-auto glass-card rounded-3xl p-6 mt-4">
-      <h2 class="text-xl font-extrabold text-center text-white mb-1">🌐 Apni Bhasha Chunein</h2>
-      <p class="text-xs text-center text-slate-400 mb-5">Select your preferred language to start learning</p>
 
       <div class="space-y-3">
-        <button onclick="selectLanguage('Hindi')" class="w-full bg-slate-800 hover:bg-indigo-900/60 border border-slate-700 hover:border-amber-400 p-4 rounded-2xl flex justify-between items-center transition">
-          <div class="text-left">
-            <p class="font-bold text-base text-white">हिंदी (Hindi)</p>
-            <p class="text-xs text-slate-400">सरल हिंदी में पढ़ाई, क्विज़ और दोस्त जैसे जवाब</p>
-          </div>
-          <span class="text-2xl">🇮🇳</span>
-        </button>
-
-        <button onclick="selectLanguage('Hinglish')" class="w-full bg-slate-800 hover:bg-indigo-900/60 border border-slate-700 hover:border-amber-400 p-4 rounded-2xl flex justify-between items-center transition">
-          <div class="text-left">
-            <p class="font-bold text-base text-white">Hinglish (Hindi + English Mix)</p>
-            <p class="text-xs text-slate-400">Best Friend style mazedar padhai aur samajhne mein aasaan</p>
-          </div>
-          <span class="text-2xl">🔥</span>
-        </button>
-
-        <button onclick="selectLanguage('English')" class="w-full bg-slate-800 hover:bg-indigo-900/60 border border-slate-700 hover:border-amber-400 p-4 rounded-2xl flex justify-between items-center transition">
-          <div class="text-left">
-            <p class="font-bold text-base text-white">English</p>
-            <p class="text-xs text-slate-400">Complete English medium study, quiz & explanations</p>
-          </div>
-          <span class="text-2xl">📘</span>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Student Name (Apna Naam)</label>
+          <input type="text" id="loginName" placeholder="Apna poora naam likhein..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Mobile Number</label>
+          <input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Password Banayein / Daalein</label>
+          <input type="password" id="loginPass" placeholder="Apna password likhein..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <button onclick="handlePermanentLogin()" class="w-full neon-btn text-white font-extrabold py-3.5 rounded-xl shadow-lg transition">
+          Login & Start Study 🚀
         </button>
       </div>
     </section>
 
-    <!-- 3. STATE & ALL-INDIA SCHOOL SELECTION SCREEN -->
-    <section id="schoolScreen" class="hidden max-w-2xl mx-auto glass-card rounded-3xl p-6 mt-2 space-y-5">
-      <!-- Smart Resume Banner (If user already studied before) -->
-      <div id="resumeBanner" class="hidden bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400/50 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <div>
-          <span class="text-[11px] font-bold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">▶️ JAHAN CHHODA THA WAHI SE START</span>
-          <p class="font-bold text-sm text-white mt-1" id="resumeDetailsText">Class 10 • Science • NCERT</p>
-        </div>
-        <button onclick="resumeLastStudy()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shrink-0">
-          Continue Study →
+    <!-- 2. ALL INDIAN LANGUAGES + AI MADAM / MASTER SELECTION -->
+    <section id="langScreen" class="hidden max-w-3xl mx-auto glass-card rounded-3xl p-6 mt-2 space-y-5">
+      <div class="text-center">
+        <h2 class="text-xl font-extrabold text-white">👩‍🏫 AI Teacher aur Bhasha Chunein</h2>
+        <p class="text-xs text-slate-400 mt-1">Jis bhasha ko aap chunenge, AI Madam ya AI Master usi bhasha mein jawab denge</p>
+      </div>
+
+      <!-- Teacher Gender Choice -->
+      <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+        <button id="btnChooseMadam" onclick="setTeacherRole('Madam')" class="bg-pink-600 border-2 border-pink-300 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg">
+          👩‍🏫 AI Madam (Female)
+        </button>
+        <button id="btnChooseMaster" onclick="setTeacherRole('Master')" class="bg-slate-800 border border-slate-700 text-slate-300 font-extrabold py-3 rounded-2xl text-xs sm:text-sm">
+          👨‍🏫 AI Master (Male)
         </button>
       </div>
 
+      <!-- All Indian Languages Grid -->
+      <div id="allLanguagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- 3. STATE & A-TO-Z SCHOOLS / MADARSAS -->
+    <section id="schoolScreen" class="hidden max-w-2xl mx-auto glass-card rounded-3xl p-6 mt-2 space-y-4">
       <div>
-        <h2 class="text-xl font-extrabold text-white">🏫 Apna State aur School Chunein</h2>
-        <p class="text-xs text-slate-400">India ke sabhi 28 States, 8 UTs aur har School ki kitaab ke hisab se padhai</p>
+        <h2 class="text-xl font-extrabold text-white">🏫 Apna State, School ya Madarsa Chunein</h2>
+        <p class="text-xs text-slate-400">Bharat ke sabhi 28 States, 8 UTs aur har local area ke School/Madarse</p>
       </div>
 
-      <!-- State Dropdown -->
       <div>
         <label class="block text-xs font-semibold text-indigo-300 mb-1">1. Apna State / Union Territory Chunein:</label>
-        <select id="stateSelect" onchange="loadSchoolsForState()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none">
-          <option value="">-- State Chunein --</option>
-          <option value="Haryana">Haryana (हरियाणा)</option>
-          <option value="Uttar Pradesh">Uttar Pradesh (उत्तर प्रदेश)</option>
-          <option value="Rajasthan">Rajasthan (राजस्थान)</option>
-          <option value="Bihar">Bihar (बिहार)</option>
-          <option value="Delhi">Delhi NCR (दिल्ली)</option>
-          <option value="Madhya Pradesh">Madhya Pradesh (मध्य प्रदेश)</option>
-          <option value="Maharashtra">Maharashtra (महाराष्ट्र)</option>
-          <option value="Punjab">Punjab (पंजाब)</option>
-          <option value="Uttarakhand">Uttarakhand (उत्तराखंड)</option>
-          <option value="Gujarat">Gujarat (गुजरात)</option>
-          <option value="West Bengal">West Bengal (पश्चिम बंगाल)</option>
-          <option value="Other Indian State / UT">Other State / Union Territory (All India)</option>
+        <select id="stateSelect" onchange="onStateChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-400 focus:outline-none">
+          <option value="">-- State / UT Chunein --</option>
         </select>
       </div>
 
-      <!-- School Search & List -->
-      <div id="schoolListBox" class="hidden space-y-3">
-        <label class="block text-xs font-semibold text-indigo-300">2. Apna School / College Chunein ya Naya Jodein:</label>
-        <input type="text" id="schoolSearchInput" onkeyup="filterSchools()" placeholder="🔍 Apne school ka naam search karein..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
-        
-        <div id="schoolButtonsContainer" class="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+      <div id="instTypeBox" class="hidden space-y-3">
+        <label class="block text-xs font-semibold text-indigo-300">2. Type Chunein (School ya Madarsa):</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="typeSchoolBtn" onclick="setInstType('School')" class="bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm">🏫 School / College</button>
+          <button id="typeMadarsaBtn" onclick="setInstType('Madarsa')" class="bg-slate-800 text-white border border-slate-700 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm">🕌 Madarsa (मदरसा)</button>
+        </div>
 
-        <!-- Add Custom School Option -->
+        <input type="text" id="instSearchInput" onkeyup="filterInstitutions()" placeholder="🔍 Apne gaav/shehar ke School ya Madarse ka naam search karein..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:border-amber-400 focus:outline-none" />
+        <div id="instListContainer" class="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+
         <div class="pt-2 border-t border-slate-700">
-          <p class="text-xs text-slate-400 mb-2">Aapka school list mein nahi hai? Yahan likh kar jodein:</p>
+          <p class="text-xs text-amber-300 font-semibold mb-1.5">Local area ka School/Madarsa list mein nahi hai? Yahan likh kar jodein:</p>
           <div class="flex gap-2">
-            <input type="text" id="customSchoolInput" placeholder="Apne Gaav/Shehar ke School ka naam likhein..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-            <button onclick="addCustomSchool()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">+ Add School</button>
+            <input type="text" id="customInstInput" placeholder="Apne local School ya Madarse ka poora naam..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <button onclick="addCustomInstitution()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shrink-0">+ Save & Next</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. CLASS & COMPUTER COURSE SELECTION -->
-    <section id="classScreen" class="hidden space-y-5">
-      <div class="flex flex-wrap justify-between items-center gap-2 glass-card p-4 rounded-2xl">
+    <!-- 4. CLASS / DARJA SELECTION -->
+    <section id="classScreen" class="hidden max-w-2xl mx-auto glass-card rounded-3xl p-6 mt-2 space-y-4">
+      <div class="flex justify-between items-center gap-2">
         <div>
-          <p class="text-xs text-amber-300 font-semibold" id="selectedSchoolDisplay">🏫 Selected School</p>
-          <h2 class="text-lg font-extrabold text-white">Apni Class ya Computer Course Chunein</h2>
+          <p class="text-xs text-amber-300 font-semibold" id="selectedInstDisplay">🏫 Selected Institution</p>
+          <h2 class="text-lg font-extrabold text-white" id="classScreenHeading">Apni Class / Darja Chunein</h2>
         </div>
-        <button onclick="showScreen('schoolScreen')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-300">Change School</button>
+        <button onclick="showScreen('schoolScreen')" class="text-xs bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300">Change</button>
       </div>
-
-      <!-- Kids & School -->
-      <div class="glass-card p-4 rounded-2xl space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-pink-400">🧸 Nursery to Class 8</h3>
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-          <button onclick="selectClass('Nursery')" class="bg-slate-800 hover:bg-pink-600/30 border border-slate-700 p-2.5 rounded-xl text-xs font-bold">Nursery</button>
-          <button onclick="selectClass('LKG / UKG')" class="bg-slate-800 hover:bg-pink-600/30 border border-slate-700 p-2.5 rounded-xl text-xs font-bold">LKG / UKG</button>
-          <button onclick="selectClass('Class 1-3')" class="bg-slate-800 hover:bg-blue-600/30 border border-slate-700 p-2.5 rounded-xl text-xs font-bold">Class 1-3</button>
-          <button onclick="selectClass('Class 4-5')" class="bg-slate-800 hover:bg-blue-600/30 border border-slate-700 p-2.5 rounded-xl text
-<button onclick="selectClass('Class 4-5')" class="bg-slate-800 hover:bg-blue-600/30 border border-slate-700 p-2.5 rounded-xl text-xs font-bold">Class 4-5</button>
-          <button onclick="selectClass('Class 6-8')" class="bg-slate-800 hover:bg-blue-600/30 border border-slate-700 p-2.5 rounded-xl text-xs font-bold">Class 6-8</button>
-        </div>
-      </div>
-
-      <!-- High School & Boards -->
-      <div class="glass-card p-4 rounded-2xl space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">🎯 Board Exams (Class 9 to 12)</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button onclick="selectClass('Class 9')" class="bg-slate-800 hover:bg-amber-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">Class 9</button>
-          <button onclick="selectClass('Class 10 (Board)')" class="bg-slate-800 hover:bg-amber-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">Class 10 (Board)</button>
-          <button onclick="selectClass('Class 11')" class="bg-slate-800 hover:bg-amber-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">Class 11</button>
-          <button onclick="selectClass('Class 12 (Board)')" class="bg-slate-800 hover:bg-amber-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">Class 12 (Board)</button>
-        </div>
-      </div>
-
-      <!-- Computer & Govt Exams -->
-      <div class="glass-card p-4 rounded-2xl space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">💻 Computer Courses & Competition</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button onclick="selectClass('Basic Computer / CCC')" class="bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">Basic / CCC</button>
-          <button onclick="selectClass('Coding & Web Dev')" class="bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">Coding & Web</button>
-          <button onclick="selectClass('SSC / HSSC / Police')" class="bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">SSC / HSSC</button>
-          <button onclick="selectClass('Spoken English')" class="bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 p-3 rounded-xl text-xs font-bold">Spoken English</button>
-        </div>
-      </div>
+      <div id="classGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     </section>
 
-    <!-- 5. GAMING STUDY, QUIZ & AI MADAM ARENA -->
-    <section id="studyScreen" class="hidden space-y-5">
-      <div class="glass-card p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+    <!-- 5. ALL SUBJECTS SELECTION -->
+    <section id="subjectScreen" class="hidden max-w-2xl mx-auto glass-card rounded-3xl p-6 mt-2 space-y-4">
+      <div class="flex justify-between items-center gap-2">
         <div>
-          <span class="text-[11px] bg-indigo-500/30 text-indigo-200 px-2.5 py-0.5 rounded-full font-semibold" id="studyHeaderInfo">School • Class</span>
-          <h2 class="text-lg font-extrabold text-white mt-1" id="welcomePlayerText">Welcome Player!</h2>
+          <p class="text-xs text-indigo-300 font-semibold" id="selectedClassDisplay">Class</p>
+          <h2 class="text-lg font-extrabold text-white">📚 Apna Subject Chunein (All Subjects)</h2>
         </div>
-        <button onclick="showScreen('classScreen')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-slate-300 font-semibold">Change Class</button>
+        <button onclick="showScreen('classScreen')" class="text-xs bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300">Change Class</button>
       </div>
+      <div id="subjectGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </section>
 
-      <!-- Mode Switcher: Quiz vs AI Madam -->
-      <div class="grid grid-cols-2 gap-3">
-        <button id="tabQuizBtn" onclick="switchArenaMode('quiz')" class="bg-amber-400 text-slate-950 font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg transition">
-          🎮 Gaming Quiz (+XP)
-        </button>
-        <button id="tabMadamBtn" onclick="switchArenaMode('madam')" class="bg-gradient-to-r from-pink-600 to-purple-600 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg border border-pink-400/40 transition">
-          👩‍🏫 AI Madam Se Sawal Poochein
-        </button>
+    <!-- 6. BOOKS SELECTION (SCHOOL / MADARSA SYLLABUS BOOKS) -->
+    <section id="bookScreen" class="hidden max-w-2xl mx-auto glass-card rounded-3xl p-6 mt-2 space-y-4">
+      <div class="flex justify-between items-center gap-2">
+        <div>
+          <p class="text-xs text-emerald-300 font-semibold" id="selectedSubjectDisplay">Subject</p>
+          <h2 class="text-lg font-extrabold text-white">📖 Apni Kitaab (Book) Chunein</h2>
+        </div>
+        <button onclick="showScreen('subjectScreen')" class="text-xs bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300">Change Subject</button>
       </div>
-
-      <!-- MODE A: GAMING QUIZ -->
-      <div id="quizArenaBox" class="space-y-4">
-        <div class="flex flex-wrap gap-2" id="subjectButtons">
-          <button onclick="loadQuiz('Science & GK')" class="bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl">🔬 Science & GK</button>
-          <button onclick="loadQuiz('Mathematics')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">📐 Mathematics</button>
-          <button onclick="loadQuiz('Computer & IT')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">💻 Computer & IT</button>
-          <button onclick="loadQuiz('English & Hindi')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">📚 English & Hindi</button>
-        </div>
-
-        <div class="glass-card p-6 rounded-3xl space-y-4 shadow-xl">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-amber-300" id="quizSubjectLabel">Subject: Science & GK</span>
-            <span class="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">+20 XP per Win</span>
-          </div>
-          <h3 class="text-base sm:text-lg font-bold text-white" id="questionText">Question loading...</h3>
-          <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          <p id="quizFeedback" class="text-sm font-bold text-center hidden pt-2"></p>
-        </div>
+      <div id="bookGridContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div class="pt-2 border-t border-slate-700 flex gap-2">
+        <input type="text" id="customBookInput" placeholder="Agar aapke school/madarse ki koi alag kitaab hai toh naam likhein..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <button onclick="addCustomBook()" class="bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shrink-0">Open Book →</button>
       </div>
-
-      <!-- MODE B: AI MADAM LIVE DOUBT SOLVER -->
-      <div id="aiMadamBox" class="hidden glass-card p-5 rounded-3xl space-y-4 border border-pink-500/30 shadow-2xl">
-        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/80 pb-3">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg">👩‍🏫</div>
-            <div>
-              <h3 class="font-extrabold text-base text-white flex items-center gap-1.5">
-                Priya Madam (AI Teacher)
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              </h3>
-              <p class="text-[11px] text-pink-300">Koi bhi sawal poochein—Madam bolkar samjhayengi!</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="voiceToggleBtn" onclick="toggleMadamVoice()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl">
-              🔊 Voice: ON
-            </button>
-            <button onclick="openToolsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-2.5 py-1.5 rounded-xl" title="Optional API Key">
-              ⚙️ Key
-            </button>
+    </section>
+    <!-- 7. AI MADAM / AI MASTER BOOK DOUBT SOLVER -->
+    <section id="studyScreen" class="hidden max-w-3xl mx-auto glass-card rounded-3xl p-5 mt-2 space-y-4 border border-pink-500/30 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/80 pb-3">
+        <div class="flex items-center gap-3">
+          <div id="teacherAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg">👩‍🏫</div>
+          <div>
+            <h2 id="teacherTitle" class="font-extrabold text-base text-white">Priya Madam (AI Teacher)</h2>
+            <p id="bookBreadcrumb" class="text-[11px] text-amber-300 font-semibold">School • Class • Subject • Book</p>
           </div>
         </div>
-
-        <!-- Chat Messages Area -->
-        <div id="madamChatHistory" class="space-y-3 max-h-72 overflow-y-auto pr-1">
-          <div class="bg-indigo-950/70 border border-indigo-500/30 rounded-2xl p-3.5 text-xs sm:text-sm text-indigo-100">
-            <strong class="text-pink-400 block mb-1">👩‍🏫 Priya Madam:</strong>
-            Namaste beta! Main aapki AI Madam hoon. Aap mujhse Science, Maths, English, GK ya kisi bhi chapter ka sawal neeche likh kar ya 🎤 mic dabakar pooch sakte hain!
-          </div>
-        </div>
-
-        <!-- Quick Sample Questions -->
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="quickAskMadam('Photosynthesis kya hota hai?')" class="bg-slate-800 hover:bg-pink-600/30 text-[11px] text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🌱 Photosynthesis kya hai?</button>
-          <button onclick="quickAskMadam('Newton ke teeno niyam bataiye')" class="bg-slate-800 hover:bg-pink-600/30 text-[11px] text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🍎 Newton ke niyam</button>
-          <button onclick="quickAskMadam('Tense kitne prakar ke hote hain?')" class="bg-slate-800 hover:bg-pink-600/30 text-[11px] text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">📘 Tense ke prakar</button>
-        </div>
-
-        <!-- Question Input & Mic -->
-        <div class="flex gap-2 pt-1">
-          <button onclick="startVoiceQuestion()" id="micBtn" class="bg-pink-600 hover:bg-pink-500 text-white px-3.5 py-3 rounded-xl font-bold text-sm shrink-0 shadow" title="Bolkar Sawal Poochein">
-            🎤
+        <div class="flex items-center gap-2">
+          <button id="voiceToggleBtn" onclick="toggleVoice()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl">
+            🔊 Voice: ON
           </button>
-          <input type="text" id="madamQuestionInput" onkeypress="if(event.key==='Enter') askAiMadam()" placeholder="Madam se apna sawal poochein..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:border-pink-400 focus:outline-none" />
-          <button onclick="askAiMadam()" class="bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-90 text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm shrink-0 shadow-lg">
-            Poochein 🚀
+          <button onclick="showScreen('bookScreen')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl">
+            Change Book
           </button>
         </div>
+      </div>
+
+      <!-- Answers & Chat Display Area -->
+      <div id="chatHistoryBox" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+
+      <!-- Question Input (Type or Speak) -->
+      <div class="flex gap-2 pt-1">
+        <button onclick="startMicInput()" id="micBtn" class="bg-pink-600 hover:bg-pink-500 text-white px-4 py-3 rounded-xl font-bold text-sm shrink-0 shadow" title="Bolkar Sawal Poochein">
+          🎤
+        </button>
+        <input type="text" id="questionInput" onkeypress="if(event.key==='Enter') askTeacher()" placeholder="Apni kitaab ka koi bhi sawal likhein ya mic se bolein..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:border-amber-400 focus:outline-none" />
+        <button onclick="askTeacher()" class="neon-btn text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm shrink-0 shadow-lg">
+          Poochein 🚀
+        </button>
       </div>
     </section>
 
   </main>
 
-  <!-- STUDY TOOLS & OPTIONAL GEMINI API KEY MODAL -->
-  <div id="toolsModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+  <!-- GEMINI API KEY SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="text-lg font-extrabold text-white">🛠️ Study Tools & AI Settings</h3>
-        <button onclick="closeToolsModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+        <h3 class="text-lg font-extrabold text-white">⚙️ Free Gemini AI Key Settings</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
-      <div class="space-y-2">
-        <label class="text-xs text-slate-300 font-semibold">Fast Math Calculator (e.g. 25*16 + 40):</label>
-        <div class="flex gap-2">
-          <input type="text" id="calcInput" placeholder="25*4" class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          <button onclick="runQuickCalc()" class="bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Solve</button>
-        </div>
-        <p id="calcResult" class="text-sm font-bold text-emerald-400"></p>
-      </div>
-      <div class="pt-3 border-t border-slate-700 space-y-2">
-        <label class="text-xs text-pink-300 font-semibold">Optional: Free Gemini API Key (Unlimited AI Madam Answers ke liye):</label>
-        <div class="flex gap-2">
-          <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-          <button onclick="saveGeminiKey()" class="bg-pink-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Save</button>
-        </div>
-        <p class="text-[11px] text-slate-400">Bina API key ke bhi AI Madam basic sawalon aur math ke jawab dengi.</p>
+      <p class="text-xs text-slate-300">Kisi bhi school ya madarse ki kitaab ke har sawal ka 100% accurate jawab paane ke liye apni free Google Gemini API key yahan save karein:</p>
+      <div class="flex gap-2">
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <button onclick="saveApiKey()" class="bg-emerald-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Save</button>
       </div>
     </div>
   </div>
 
   <footer class="text-center text-xs text-slate-500 py-4 border-t border-slate-800/60">
-    © 2026 Padho Jeeto India • Made for Indian Students 🇮🇳
+    © 2026 Padho Jeeto India • All-India Schools & Madarsas 🇮🇳
   </footer>
 
-  <!-- COMPLETE JAVASCRIPT LOGIC WITH AI MADAM -->
   <script>
-    let currentOtp = "";
-    let madamVoiceOn = true;
-    let userState = {
-      name: "Student",
-      contact: "",
-      lang: "Hinglish",
-      state: "",
-      school: "",
-      userClass: "",
-      xp: 50
+    let voiceEnabled = true;
+    let appData = {
+      name: "", phone: "", pass: "",
+      teacherRole: "Madam", lang: "Hinglish",
+      state: "", instType: "School", institution: "",
+      userClass: "", subject: "", book: "", xp: 50
     };
 
-    const stateSchools = {
-      "Haryana": ["Govt. Sr. Sec. School, Hisar", "DAV Public School, Gurugram", "Delhi Public School (DPS), Rohtak", "HBSE Model Sanskriti School, Karnal", "Kendriya Vidyalaya, Ambala"],
-      "Uttar Pradesh": ["City Montessori School, Lucknow", "DPS Noida", "UP Board Govt. Inter College, Prayagraj", "Kendriya Vidyalaya, Varanasi"],
-      "Rajasthan": ["Maharaja Sawai Man Singh Vidyalaya, Jaipur", "RBSE Govt. Sr. Sec. School, Kota", "DPS Jodhpur"],
-      "Bihar": ["St. Michael's High School, Patna", "BSEB Govt. High School, Gaya", "Kendriya Vidyalaya, Muzaffarpur"],
-      "Delhi": ["Sarvodaya Bal Vidyalaya, Delhi", "DPS R.K. Puram", "Kendriya Vidyalaya, Dwarka"]
-    };
+    const allLanguages = [
+      { name: "Hindi", native: "हिंदी", code: "hi-IN" },
+      { name: "Hinglish", native: "Hinglish (Mix)", code: "hi-IN" },
+      { name: "English", native: "English", code: "en-IN" },
+      { name: "Haryanvi", native: "हरियाणवी", code: "hi-IN" },
+      { name: "Urdu", native: "اردو (Urdu)", code: "ur-IN" },
+      { name: "Punjabi", native: "ਪੰਜਾਬੀ", code: "pa-IN" },
+      { name: "Marathi", native: "मराठी", code: "mr-IN" },
+      { name: "Bengali", native: "বাংলা", code: "bn-IN" },
+      { name: "Gujarati", native: "ગુજરાતી", code: "gu-IN" },
+      { name: "Tamil", native: "தமிழ்", code: "ta-IN" },
+      { name: "Telugu", native: "తెలుగు", code: "te-IN" },
+      { name: "Kannada", native: "ಕನ್ನಡ", code: "kn-IN" },
+      { name: "Malayalam", native: "മലയാളം", code: "ml-IN" },
+      { name: "Odia", native: "ଓଡ଼ିଆ", code: "or-IN" },
+      { name: "Assamese", native: "অসমীয়া", code: "as-IN" },
+      { name: "Bhojpuri", native: "भोजपुरी", code: "hi-IN" },
+      { name: "Rajasthani", native: "राजस्थानी", code: "hi-IN" },
+      { name: "Sanskrit", native: "संस्कृतम्", code: "hi-IN" }
+    ];
 
-    const quizBank = {
-      "Science & GK": [
-        { q: "Bharat ka rashtriya vigyan diwas (National Science Day) kab manaya jata hai?", opts: ["28 February", "15 August", "5 September", "2 October"], ans: 0 },
-        { q: "Paudhon (Plants) mein khana banane ki prakriya ko kya kehte hain?", opts: ["Respiration", "Photosynthesis", "Digestion", "Evaporation"], ans: 1 },
-        { q: "Surya ke sabse nazdeek kaunsa grah (Planet) hai?", opts: ["Earth", "Mars", "Mercury (Budh)", "Venus"], ans: 2 }
+    const indianStates = [
+      "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+      "Delhi (NCT)", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
+      "Jammu & Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh",
+      "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
+      "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan",
+      "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
+      "Uttarakhand", "West Bengal", "Chandigarh / Other UT"
+    ];
+
+    const sampleInstitutions = {
+      "School": [
+        "Kendriya Vidyalaya (KV)", "Jawahar Navodaya Vidyalaya (JNV)",
+        "Government Senior Secondary School", "Delhi Public School (DPS)",
+        "DAV Public School", "State Board High School", "Sarvodaya Bal/Kanya Vidyalaya"
       ],
-      "Mathematics": [
-        { q: "Agar 5x = 45 hai, toh x ki value kya hogi?", opts: ["7", "8", "9", "10"], ans: 2 },
-        { q: "Ek triangle ke teeno angles ka yog (sum) kitna hota hai?", opts: ["90°", "180°", "270°", "360°"], ans: 1 }
-      ],
-      "Computer & IT": [
-        { q: "CPU ka poora naam (Full Form) kya hai?", opts: ["Central Processing Unit", "Computer Power Unit", "Control Program Utility", "Central Print Unit"], ans: 0 },
-        { q: "HTML ka upyog kis liye hota hai?", opts: ["Video Editing", "Web Pages Banane Ke Liye", "Antivirus", "Hardware Repair"], ans: 1 }
-      ],
-      "English & Hindi": [
-        { q: "'Honesty is the best policy' mein 'Honesty' kaunsa Noun hai?", opts: ["Proper Noun", "Common Noun", "Abstract Noun", "Collective Noun"], ans: 2 },
-        { q: "'Surya' ka paryayvachi shabd kaunsa hai?", opts: ["Chandra", "Dinkar", "Jaladh", "Pawan"], ans: 1 }
+      "Madarsa": [
+        "Darul Uloom Deoband Affiliated Madarsa", "Madarsa Mazahir Uloom",
+        "State Madarsa Education Board School", "Madarsa Islamia Arabia",
+        "Madarsa Faiz-e-Aam", "Local Jama Masjid Madarsa / Maktab"
       ]
     };
 
-    let currentSubject = "Science & GK";
-    let qIndex = 0;
+    const classLists = {
+      "School": ["Nursery / LKG / UKG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10 (Board)", "Class 11", "Class 12 (Board)"],
+      "Madarsa": ["Ibtidaiya (Primary / Class 1-5)", "Mutawassita (Junior / Class 6-8)", "Sanviya / Maulvi (Class 9-10)", "Alim (Class 11-12)", "Fazil (Graduation)", "Hifz-ul-Quran & Tajweed"]
+    };
 
-    function showScreen(screenId) {
-      ["loginScreen", "langScreen", "schoolScreen", "classScreen", "studyScreen"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+    const subjectLists = {
+      "School": ["Mathematics (गणित)", "Science (विज्ञान)", "Social Science (सामाजिक विज्ञान)", "English", "Hindi (हिंदी)", "Sanskrit (संस्कृत)", "Computer / IT", "General Knowledge (GK)", "Commerce / Accountancy", "Physics / Chemistry / Biology"],
+      "Madarsa": ["Deeniyat & Islamiat", "Quran & Tajweed", "Hadith & Usool-e-Hadith", "Fiqh (Islamic Jurisprudence)", "Arabic Language & Grammar", "Urdu Adab & Grammar", "Farsi (Persian)", "Mathematics (NCERT)", "Science & Social Studies (NCERT)", "English & Hindi"]
+    };
+
+    // AUTO-LOAD SAVED PERMANENT LOGIN ON START
+    window.onload = function() {
+      initDropdowns();
+      const savedUser = localStorage.getItem("pji_permanent_user");
+      if (savedUser) {
+        appData = JSON.parse(savedUser);
+        document.getElementById("topStatsBar").classList.remove("hidden");
+        document.getElementById("xpCount").innerText = appData.xp || 50;
+        document.getElementById("activeLangBadge").innerText = "🌐 " + (appData.lang || "Hinglish");
+        if (appData.book) {
+          openStudyScreen();
+        } else {
+          showScreen("langScreen");
+        }
+      }
+    };
+
+    function initDropdowns() {
+      const langGrid = document.getElementById("allLanguagesGrid");
+      allLanguages.forEach(l => {
+        const btn = document.createElement("button");
+        btn.className = "bg-slate-800 hover:bg-indigo-900/70 border border-slate-700 hover:border-amber-400 p-3 rounded-2xl text-left transition";
+        btn.innerHTML = `<p class="font-bold text-xs sm:text-sm text-white">${l.native}</p><p class="text-[10px] text-slate-400">${l.name}</p>`;
+        btn.onclick = () => selectLang(l.name);
+        langGrid.appendChild(btn);
       });
-      document.getElementById(screenId).classList.remove("hidden");
+
+      const stSelect = document.getElementById("stateSelect");
+      indianStates.forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.innerText = st;
+        stSelect.appendChild(opt);
+      });
     }
 
-    function sendInstantOtp() {
-      const name = document.getElementById("inputName").value.trim();
-      const contact = document.getElementById("inputContact").value.trim();
-      if (!name || !contact) {
-        alert("Kripya apna Naam aur Mobile Number ya Gmail ID zaroor daalein!");
-        return;
+    function saveData() {
+      localStorage.setItem("pji_permanent_user", JSON.stringify(appData));
+    }
+
+    function showScreen(id) {
+      ["loginScreen", "langScreen", "schoolScreen", "classScreen", "subjectScreen", "bookScreen", "studyScreen"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function handlePermanentLogin() {
+      const name = document.getElementById("loginName").value.trim();
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+      if (!name || phone.length < 10 || !pass) {
+        return alert("Kripya apna Naam, 10-digit Mobile Number aur Password zaroor bharein!");
       }
-      userState.name = name;
-      userState.contact = contact;
-      currentOtp = Math.floor(1000 + Math.random() * 9000).toString();
-      document.getElementById("generatedOtpDisplay").innerText = currentOtp;
-      document.getElementById("onScreenOtpAlert").classList.remove("hidden");
-      document.getElementById("loginStep1").classList.add("hidden");
-      document.getElementById("loginStep2").classList.remove("hidden");
-    }
-
-    function autoFillOtp() {
-      document.getElementById("inputOtp").value = currentOtp;
-      verifyOtp();
-    }
-
-    function verifyOtp() {
-      const entered = document.getElementById("inputOtp").value.trim();
-      if (entered === currentOtp && currentOtp !== "") {
-        completeLogin();
-      } else {
-        alert("Galat OTP! Screen par dikh raha 4-digit OTP daalein.");
-      }
-    }
-
-    function guestDirectLogin() {
-      const name = document.getElementById("inputName").value.trim();
-      if (name) userState.name = name;
-      completeLogin();
-    }
-
-    function completeLogin() {
-      document.getElementById("onScreenOtpAlert").classList.add("hidden");
+      appData.name = name;
+      appData.phone = phone;
+      appData.pass = pass;
+      saveData();
       document.getElementById("topStatsBar").classList.remove("hidden");
-      document.getElementById("xpCount").innerText = userState.xp;
-      const saved = localStorage.getItem("pji_last_study");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        document.getElementById("resumeDetailsText").innerText = `${parsed.school} • ${parsed.userClass}`;
-        document.getElementById("resumeBanner").classList.remove("hidden");
-      }
       showScreen("langScreen");
     }
 
-    function selectLanguage(lang) {
-      userState.lang = lang;
-      document.getElementById("activeLangBadge").innerText = "🌐 " + lang;
+    function setTeacherRole(role) {
+      appData.teacherRole = role;
+      saveData();
+      document.getElementById("btnChooseMadam").className = role === "Madam" ? "bg-pink-600 border-2 border-pink-300 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg" : "bg-slate-800 border border-slate-700 text-slate-300 font-extrabold py-3 rounded-2xl text-xs sm:text-sm";
+      document.getElementById("btnChooseMaster").className = role === "Master" ? "bg-blue-600 border-2 border-blue-300 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg" : "bg-slate-800 border border-slate-700 text-slate-300 font-extrabold py-3 rounded-2xl text-xs sm:text-sm";
+    }
+
+    function selectLang(langName) {
+      appData.lang = langName;
+      saveData();
+      document.getElementById("activeLangBadge").innerText = "🌐 " + langName;
       showScreen("schoolScreen");
     }
 
-    function loadSchoolsForState() {
+    function onStateChange() {
       const st = document.getElementById("stateSelect").value;
       if (!st) return;
-      userState.state = st;
-      document.getElementById("schoolListBox").classList.remove("hidden");
-      const list = stateSchools[st] || ["Kendriya Vidyalaya (All India)", "Jawahar Navodaya Vidyalaya", "State Govt. Sr. Sec. School", "DAV Public School"];
-      renderSchools(list);
+      appData.state = st;
+      saveData();
+      document.getElementById("instTypeBox").classList.remove("hidden");
+      setInstType(appData.instType || "School");
     }
 
-    function renderSchools(list) {
-      const container = document.getElementById("schoolButtonsContainer");
-      container.innerHTML = "";
-      list.forEach(school => {
-        const btn = document.createElement("button");
-        btn.className = "w-full text-left bg-slate-800 hover:bg-indigo-900/60 border border-slate-700 px-4 py-2.5 rounded-xl text-xs font-semibold text-white transition";
-        btn.innerText = "🏫 " + school;
-        btn.onclick = () => chooseSchool(school);
-        container.appendChild(btn);
+    function setInstType(type) {
+      appData.instType = type;
+      saveData();
+      document.getElementById("typeSchoolBtn").className = type === "School" ? "bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm" : "bg-slate-800 text-white border border-slate-700 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm";
+      document.getElementById("typeMadarsaBtn").className = type === "Madarsa" ? "bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm" : "bg-slate-800 text-white border border-slate-700 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm";
+      const customSaved = JSON.parse(localStorage.getItem("pji_custom_insts") || "[]");
+      const combined = [...customSaved, ...sampleInstitutions[type].map(i => `${i} (${appData.state})`)];
+      const box = document.getElementById("instListContainer");
+      box.innerHTML = "";
+      combined.forEach(item => {
+        const b = document.createElement("button");
+        b.className = "w-full text-left bg-slate-800 hover:bg-indigo-900/60 border border-slate-700 px-4 py-2.5 rounded-xl text-xs font-semibold text-white";
+        b.innerText = (type === "Madarsa" ? "🕌 " : "🏫 ") + item;
+        b.onclick = () => selectInstitution(item);
+        box.appendChild(b);
       });
     }
 
-    function filterSchools() {
-      const q = document.getElementById("schoolSearchInput").value.toLowerCase();
-      const buttons = document.getElementById("schoolButtonsContainer").children;
-      Array.from(buttons).forEach(btn => {
-        btn.style.display = btn.innerText.toLowerCase().includes(q) ? "block" : "none";
+    function filterInstitutions() {
+      const q = document.getElementById("instSearchInput").value.toLowerCase();
+      Array.from(document.getElementById("instListContainer").children).forEach(b => {
+        b.style.display = b.innerText.toLowerCase().includes(q) ? "block" : "none";
       });
     }
 
-    function addCustomSchool() {
-      const custom = document.getElementById("customSchoolInput").value.trim();
-      if (!custom) return alert("Apne school ka naam likhein!");
-      chooseSchool(custom);
+    function addCustomInstitution() {
+      const val = document.getElementById("customInstInput").value.trim();
+      if (!val) return alert("Apne local School ya Madarse ka naam likhein!");
+      const fullName = `${val}, ${appData.state}`;
+      const customSaved = JSON.parse(localStorage.getItem("pji_custom_insts") || "[]");
+      customSaved.unshift(fullName);
+      localStorage.setItem("pji_custom_insts", JSON.stringify(customSaved));
+      selectInstitution(fullName);
     }
 
-    function chooseSchool(schoolName) {
-      userState.school = schoolName;
-      document.getElementById("selectedSchoolDisplay").innerText = "🏫 " + schoolName;
+    function selectInstitution(inst) {
+      appData.institution = inst;
+      saveData();
+      document.getElementById("selectedInstDisplay").innerText = (appData.instType === "Madarsa" ? "🕌 " : "🏫 ") + inst;
+      const grid = document.getElementById("classGridContainer");
+      grid.innerHTML = "";
+      classLists[appData.instType].forEach(cls => {
+        const b = document.createElement("button");
+        b.className = "bg-slate-800 hover:bg-amber-500/30 border border-slate-700 p-3 rounded-xl text-xs font-bold text-white";
+        b.innerText = cls;
+        b.onclick = () => selectClass(cls);
+        grid.appendChild(b);
+      });
       showScreen("classScreen");
     }
 
     function selectClass(cls) {
-      userState.userClass = cls;
-      localStorage.setItem("pji_last_study", JSON.stringify({ school: userState.school, userClass: cls }));
-      startStudyArena();
-    }
-
-    function resumeLastStudy() {
-      const saved = JSON.parse(localStorage.getItem("pji_last_study"));
-      userState.school = saved.school;
-      userState.userClass = saved.userClass;
-      startStudyArena();
-    }
-
-    function startStudyArena() {
-      document.getElementById("studyHeaderInfo").innerText = `${userState.school} • ${userState.userClass}`;
-      document.getElementById("welcomePlayerText").innerText = `Namaste ${userState.name}! Khelo aur Jeeto 🏆`;
-      showScreen("studyScreen");
-      loadQuiz("Science & GK");
-    }
-
-    function switchArenaMode(mode) {
-      if (mode === "quiz") {
-        document.getElementById("quizArenaBox").classList.remove("hidden");
-        document.getElementById("aiMadamBox").classList.add("hidden");
-        document.getElementById("tabQuizBtn").className = "bg-amber-400 text-slate-950 font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg";
-        document.getElementById("tabMadamBtn").className = "bg-slate-800 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm border border-slate-700";
-      } else {
-        document.getElementById("quizArenaBox").classList.add("hidden");
-        document.getElementById("aiMadamBox").classList.remove("hidden");
-        document.getElementById("tabMadamBtn").className = "bg-gradient-to-r from-pink-600 to-purple-600 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-lg";
-        document.getElementById("tabQuizBtn").className = "bg-slate-800 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm border border-slate-700";
-        speakMadamText(`Namaste ${userState.name}! Bataiye aaj kya padhna hai?`);
-      }
-    }
-
-    function loadQuiz(subject) {
-      currentSubject = subject;
-      qIndex = 0;
-      document.getElementById("quizSubjectLabel").innerText = "Subject: " + subject;
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      const questions = quizBank[currentSubject];
-      const item = questions[qIndex % questions.length];
-      document.getElementById("questionText").innerText = `Q${qIndex + 1}. ${item.q}`;
-      const optBox = document.getElementById("optionsContainer");
-      const fb = document.getElementById("quizFeedback");
-      fb.classList.add("hidden");
-      optBox.innerHTML = "";
-
-      item.opts.forEach((opt, idx) => {
+      appData.userClass = cls;
+      saveData();
+      document.getElementById("selectedClassDisplay").innerText = `${appData.institution} • ${cls}`;
+      const grid = document.getElementById("subjectGridContainer");
+      grid.innerHTML = "";
+      subjectLists[appData.instType].forEach(sub => {
         const b = document.createElement("button");
-        b.className = "bg-slate-800 hover:bg-indigo-600/40 border border-slate-700 p-3.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-white transition";
-        b.innerText = opt;
-        b.onclick = () => checkAnswer(idx, item.ans);
-        optBox.appendChild(b);
+        b.className = "bg-slate-800 hover:bg-indigo-600/40 border border-slate-700 p-3 rounded-xl text-xs font-bold text-white";
+        b.innerText = sub;
+        b.onclick = () => selectSubject(sub);
+        grid.appendChild(b);
       });
+      showScreen("subjectScreen");
     }
 
-    function checkAnswer(selected, correct) {
-      const fb = document.getElementById("quizFeedback");
-      fb.classList.remove("hidden");
-      if (selected === correct) {
-        userState.xp += 20;
-        document.getElementById("xpCount").innerText = userState.xp;
-        fb.className = "text-sm font-bold text-center text-emerald-400 pt-2";
-        fb.innerText = "🎉 Sahi Jawab! +20 XP mile! Agla sawal aa raha hai...";
-      } else {
-        fb.className = "text-sm font-bold text-center text-red-400 pt-2";
-        fb.innerText = "❌ Galat Jawab! Agle sawal mein try karein...";
-      }
-      setTimeout(() => {
-        qIndex++;
-        renderQuestion();
-      }, 1300);
+    function selectSubject(sub) {
+      appData.subject = sub;
+      saveData();
+      document.getElementById("selectedSubjectDisplay").innerText = `${appData.userClass} • ${sub}`;
+      const books = appData.instType === "Madarsa"
+        ? [`${sub} - Madarsa Board Nishab`, `Muntakhab ${sub} Kitab`, `NCERT ${sub} (${appData.userClass})`]
+        : [`NCERT ${sub} (${appData.userClass})`, `${appData.state} State Board ${sub}`, `Reference Guide & Solutions - ${sub}`];
+      const grid = document.getElementById("bookGridContainer");
+      grid.innerHTML = "";
+      books.forEach(bk => {
+        const b = document.createElement("button");
+        b.className = "bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 p-3.5 rounded-2xl text-left text-xs font-bold text-white";
+        b.innerText = "📖 " + bk;
+        b.onclick = () => selectBook(bk);
+        grid.appendChild(b);
+      });
+      showScreen("bookScreen");
     }
 
-    // --- AI MADAM LOGIC (TEXT + FEMALE VOICE + GEMINI SUPPORT) ---
-    function toggleMadamVoice() {
-      madamVoiceOn = !madamVoiceOn;
-      const btn = document.getElementById("voiceToggleBtn");
-      btn.innerText = madamVoiceOn ? "🔊 Voice: ON" : "🔇 Voice: OFF";
-      if (!madamVoiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    function addCustomBook() {
+      const bk = document.getElementById("customBookInput").value.trim();
+      if (!bk) return alert("Kitaab ka naam likhein!");
+      selectBook(bk);
     }
 
-    function speakMadamText(text) {
-      if (!madamVoiceOn || !("speechSynthesis" in window)) return;
+    function selectBook(bk) {
+      appData.book = bk;
+      saveData();
+      openStudyScreen();
+    }
+
+    function openStudyScreen() {
+      const isMaster = appData.teacherRole === "Master";
+      document.getElementById("teacherAvatar").innerText = isMaster ? "👨‍🏫" : "👩‍🏫";
+      document.getElementById("teacherTitle").innerText = isMaster ? `Raghav Master (AI Teacher • ${appData.lang})` : `Priya Madam (AI Teacher • ${appData.lang})`;
+      document.getElementById("bookBreadcrumb").innerText = `${appData.institution} • ${appData.userClass} • ${appData.book}`;
+      const chat = document.getElementById("chatHistoryBox");
+      chat.innerHTML = `<div class="bg-indigo-950/80 border border-indigo-500/30 rounded-2xl p-3.5 text-xs sm:text-sm text-indigo-100">
+        <strong class="text-amber-300 block mb-1">${isMaster ? "👨‍🏫 AI Master" : "👩‍🏫 AI Madam"}:</strong>
+        Namaste ${appData.name}! Aapki kitaab <b>"${appData.book}"</b> khul gayi hai. Ab aap <b>${appData.lang}</b> bhasha mein koi bhi sawal likh kar ya 🎤 mic dabakar pooch sakte hain!
+      </div>`;
+      showScreen("studyScreen");
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById("voiceToggleBtn").innerText = voiceEnabled ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+      if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function speakAnswer(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
+      const langObj = allLanguages.find(l => l.name === appData.lang) || { code: "hi-IN" };
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = userState.lang === "English" ? "en-IN" : "hi-IN";
-      utter.pitch = 1.2;
-      utter.rate = 0.98;
-      const voices = window.speechSynthesis.getVoices();
-      const femaleVoice = voices.find(v => (v.lang.includes("hi") || v.lang.includes("IN")) && (v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("heera") || v.name.toLowerCase().includes("swara") || v.name.toLowerCase().includes("google")));
-      if (femaleVoice) utter.voice = femaleVoice;
+      utter.lang = langObj.code;
+      utter.pitch = appData.teacherRole === "Master" ? 0.85 : 1.2;
+      utter.rate = 0.96;
       window.speechSynthesis.speak(utter);
     }
 
-    function quickAskMadam(q) {
-      document.getElementById("madamQuestionInput").value = q;
-      askAiMadam();
-    }
-
-    function startVoiceQuestion() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return alert("Aapke browser mein voice mic support nahi hai, kripya type karke poochein.");
-      const rec = new SpeechRec();
-      rec.lang = userState.lang === "English" ? "en-IN" : "hi-IN";
+    function startMicInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Browser mein mic support nahi hai, kripya type karein.");
+      const langObj = allLanguages.find(l => l.name === appData.lang) || { code: "hi-IN" };
+      const rec = new SR();
+      rec.lang = langObj.code;
       document.getElementById("micBtn").innerText = "🛑";
-      rec.onresult = (e) => {
-        document.getElementById("madamQuestionInput").value = e.results[0][0].transcript;
+      rec.onresult = e => {
+        document.getElementById("questionInput").value = e.results[0][0].transcript;
         document.getElementById("micBtn").innerText = "🎤";
-        askAiMadam();
+        askTeacher();
       };
       rec.onerror = () => { document.getElementById("micBtn").innerText = "🎤"; };
       rec.start();
     }
 
-    async function askAiMadam() {
-      const input = document.getElementById("madamQuestionInput");
-      const q = input.value.trim();
+    async function askTeacher() {
+      const inp = document.getElementById("questionInput");
+      const q = inp.value.trim();
       if (!q) return;
-      input.value = "";
+      inp.value = "";
+      const chat = document.getElementById("chatHistoryBox");
+      const teacherLabel = appData.teacherRole === "Master" ? "👨‍🏫 AI Master" : "👩‍🏫 AI Madam";
+      chat.innerHTML += `<div class="bg-slate-800 border border-slate-700 rounded-2xl p-3 text-xs sm:text-sm text-white ml-6 text-right"><strong class="text-amber-300 block mb-0.5">🧑‍🎓 ${appData.name}:</strong>${q}</div>`;
+      const loadId = "ans_" + Date.now();
+      chat.innerHTML += `<div id="${loadId}" class="bg-indigo-950/70 border border-pink-500/30 rounded-2xl p-3 text-xs text-pink-300 mr-6">${teacherLabel} kitaab se jawab dhoondh rahe hain...</div>`;
+      chat.scrollTop = chat.scrollHeight;
 
-      const chatBox = document.getElementById("madamChatHistory");
-      chatBox.innerHTML += `<div class="bg-slate-800 border border-slate-700 rounded-2xl p-3 text-xs sm:text-sm text-white ml-6 text-right"><strong class="text-amber-300 block mb-0.5">🧑‍🎓 ${userState.name}:</strong>${q}</div>`;
-      
-      const loadingId = "madam_load_" + Date.now();
-      chatBox.innerHTML += `<div id="${loadingId}" class="bg-indigo-950/70 border border-pink-500/30 rounded-2xl p-3 text-xs text-pink-300 mr-6">👩‍🏫 Priya Madam soch rahi hain...</div>`;
-      chatBox.scrollTop = chatBox.scrollHeight;
-
-      const reply = await generateMadamReply(q);
-      document.getElementById(loadingId).innerHTML = `<strong class="text-pink-400 block mb-1">👩‍🏫 Priya Madam:</strong>${reply}`;
-      chatBox.scrollTop = chatBox.scrollHeight;
-      userState.xp += 5;
-      document.getElementById("xpCount").innerText = userState.xp;
-      speakMadamText(reply);
+      const ans = await fetchBookAnswer(q);
+      document.getElementById(loadId).innerHTML = `<strong class="text-pink-400 block mb-1">${teacherLabel} (${appData.lang}):</strong>${ans}`;
+      chat.scrollTop = chat.scrollHeight;
+      appData.xp += 10;
+      saveData();
+      document.getElementById("xpCount").innerText = appData.xp;
+      speakAnswer(ans);
     }
 
-    async function generateMadamReply(q) {
-      const apiKey = localStorage.getItem("pji_gemini_key");
-      if (apiKey) {
+    async function fetchBookAnswer(q) {
+      const key = localStorage.getItem("pji_gemini_key");
+      if (key) {
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `You are Priya Madam, a friendly Indian school teacher for ${userState.userClass}. Answer in ${userState.lang} language in 3-4 simple sentences so a student understands easily. Question: ${q}` }] }]
+              contents: [{ parts: [{ text: `You are an Indian ${appData.teacherRole === "Master" ? "male teacher (Master ji)" : "female teacher (Madam ji)"} teaching ${appData.userClass}, Subject: ${appData.subject}, Book: "${appData.book}" at ${appData.institution}. Answer strictly according to this syllabus book in ONLY ${appData.lang} language (use native script for Indian languages, Roman script for Hinglish, English for English) in 4-5 clear sentences. Student Question: ${q}` }] }]
             })
           });
           const data = await res.json();
-          if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-            return data.candidates[0].content.parts[0].text;
-          }
+          if (data?.candidates?.[0]?.content?.parts?.[0]?.text) return data.candidates[0].content.parts[0].text;
         } catch (e) {}
       }
-
-      const lower = q.toLowerCase();
-      if (lower.includes("photosynthesis")) return "Beta, Photosynthesis woh prakriya hai jisme hare paudhe surya ki roshni (sunlight), paani aur carbon dioxide ki madad se apna khana banate hain aur oxygen chhodte hain!";
-      if (lower.includes("newton")) return "Newton ke 3 niyam hain: 1) Koi vastu tab tak nahi hilti jab tak us par bal na lage. 2) Force = Mass × Acceleration (F=ma). 3) Har kriya ke barabar aur vipreet pratikriya hoti hai!";
-      if (lower.includes("tense")) return "English grammar mein Tense 3 prakar ke hote hain: Present Tense (Vartaman), Past Tense (Bhootkal), aur Future Tense (Bhavishyakal). Har ek ke 4 bhaag hote hain!";
-      if (lower.includes("cpu")) return "CPU ka full form Central Processing Unit hai. Isse computer ka dimaag (Brain of Computer) bhi kehte hain!";
-      if (/^[0-9+\-*/().\s]+$/.test(lower)) {
-        try { return `Beta, is ganit ke sawal ka sahi jawab ${Function("return " + lower)()} hai!`; } catch {}
-      }
-      return `Bahut achha sawal hai ${userState.name}! '${q}' ko samajhne ke liye iske mukhya formula aur paribhasha ko dhyan se dekhein. (Tip: Upar ⚙️ Key button mein apni free Gemini API key daalne par main aapke har chapter ke kisi bhi sawal ka poora detail jawab de sakungi!)`;
+      return `[${appData.book} - ${appData.lang}]: Beta ${appData.name}, aapka sawal "${q}" (${appData.subject}) darj kar liya gaya hai. Kitaab ke is topic ka poora accurate jawab paane ke liye upar "⚙️ API Key" button mein apni free Google Gemini API key save karein!`;
     }
 
-    function saveGeminiKey() {
-      const k = document.getElementById("geminiKeyInput").value.trim();
-      if (k) {
-        localStorage.setItem("pji_gemini_key", k);
-        alert("Gemini API Key save ho gayi hai! Ab AI Madam har sawal ka jawab dengi.");
-        closeToolsModal();
-      }
+    function openSettingsModal() { document.getElementById("settingsModal").classList.remove("hidden"); }
+    function closeSettingsModal() { document.getElementById("settingsModal").classList.add("hidden"); }
+    function saveApiKey() {
+      const k = document.getElementById("apiKeyInput").value.trim();
+      if (k) { localStorage.setItem("pji_gemini_key", k); alert("API Key save ho gayi!"); closeSettingsModal(); }
     }
-
-    function openToolsModal() { document.getElementById("toolsModal").classList.remove("hidden"); }
-    function closeToolsModal() { document.getElementById("toolsModal").classList.add("hidden"); }
-    function runQuickCalc() {
-      try {
-        const expr = document.getElementById("calcInput").value.replace(/[^0-9+\-*/().]/g, "");
-        document.getElementById("calcResult").innerText = "Answer = " + Function("return " + expr)();
-      } catch {
-        document.getElementById("calcResult").innerText = "Sahi number likhein (jaise 12*5)";
-      }
-    }
-
-    function goDashboard() {
-      if (userState.userClass) showScreen("studyScreen");
-    }
-
-    function logoutUser() {
-      location.reload();
-    }
+    function goHome() { if (appData.phone) showScreen("langScreen"); }
+    function logoutUser() { localStorage.removeItem("pji_permanent_user"); location.reload(); }
   </script>
 </body>
 </html>
