@@ -625,5 +625,26 @@
     }
   </script>
   <script data-cfasync="false" src="https://bicea.org/14/0d9d63dd9668c49145f5c830f0f245c8"></script>
+  <button onclick="openInAppStudio()" style="position:fixed; bottom:74px; right:16px; z-index:9998; background:linear-gradient(135deg,#00e5ff,#8b5cf6); color:#000; border:none; padding:11px 16px; border-radius:50px; font-weight:800; font-size:13px; box-shadow:0 6px 20px rgba(0,229,255,0.4); cursor:pointer;">
+  🎬 AI Video & PDF Studio
+</button>
+<div id="pjiStudioModal" style="display:none; position:fixed; inset:0; z-index:99999; background:#070a12; flex-direction:column;">
+  <div style="background:#111726; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #25324d; color:#fff; font-family:sans-serif;">
+    <span style="font-weight:800; font-size:14px;">🎬 Padho Jeeto India — AI Studio</span>
+    <button onclick="closeInAppStudio()" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-weight:700; cursor:pointer;">✕ Band Karein</button>
+  </div>
+  <iframe id="pjiStudioFrame" src="" allow="microphone; camera" style="flex:1; width:100%; border:none;"></iframe>
+</div>
+<script>
+  function openInAppStudio() {
+    const modal = document.getElementById('pjiStudioModal');
+    const frame = document.getElementById('pjiStudioFrame');
+    if (!frame.src) frame.src = 'studio.html';
+    modal.style.display = 'flex';
+  }
+  function closeInAppStudio() {
+    document.getElementById('pjiStudioModal').style.display = 'none';
+  }
+</script>
 </body>
 </html>
