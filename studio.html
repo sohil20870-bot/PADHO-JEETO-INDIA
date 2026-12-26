@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bolkar World Studio Max — All-in-One Voice Video & Photo Editor</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --panel: #111726;
+      --card: #192236;
+      --accent: #00e5ff;
+      --accent2: #8b5cf6;
+      --slow: #3b82f6;
+      --fast: #f97316;
+      --normal: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #25324d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 60; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.98rem; }
+    .badge { background: linear-gradient(135deg, var(--accent), var(--accent2)); padding: 3px 7px; border-radius: 6px; font-size: 0.66rem; color: #000; font-weight: 900; }
+
+    .suite-nav {
+      display: flex; gap: 6px; background: var(--panel); padding: 8px 12px;
+      border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
+    }
+    .suite-nav::-webkit-scrollbar { display: none; }
+    .suite-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 13px; border-radius: 20px; font-size: 0.79rem; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .suite-btn.active { background: linear-gradient(135deg, var(--accent), #0099ff); color: #000; border-color: transparent; }
+
+    .container { max-width: 960px; width: 100%; margin: 0 auto; padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 11px; }
+
+    /* Voice Assistant Bar */
+    .voice-bar {
+      background: linear-gradient(135deg, #141d30, #201538);
+      border: 1px solid #3c4d73; border-radius: 16px; padding: 10px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 229, 255, 0.1);
+    }
+    .voice-info { flex: 1; }
+    .voice-status { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+    .voice-transcript { font-size: 0.75rem; color: var(--muted); font-style: italic; }
+    .mic-btn {
+      background: linear-gradient(135deg, #00e5ff, #0099ff); color: #040812;
+      border: none; padding: 10px 15px; border-radius: 50px; font-weight: 800;
+      font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 5px;
+      flex-shrink: 0; box-shadow: 0 0 15px rgba(0, 229, 255, 0.35);
+    }
+    .mic-btn.listening { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; animation: pulse 1.1s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .voice-hints { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .voice-hints::-webkit-scrollbar { display: none; }
+    .hint-pill {
+      background: #161f33; border: 1px solid #2b3a59; color: #cbd5e1;
+      padding: 5px 10px; border-radius: 20px; font-size: 0.72rem; white-space: nowrap; cursor: pointer;
+    }
+    .hint-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Stage */
+    .stage-wrap {
+      background: #030508; border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column; align-items: center; position: relative;
+    }
+    canvas { max-width: 100%; max-height: 340px; border-radius: 10px; background: #000; }
+
+    .stage-badges {
+      position: absolute; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; pointer-events: none;
+    }
+    .pill-tag {
+      background: rgba(15, 23, 42, 0.88); border: 1px solid var(--accent);
+      padding: 4px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 800; color: var(--accent);
+    }
+
+    /* Timeline & Multi-Track */
+    .transport {
+      display: flex; flex-direction: column; width: 100%; margin-top: 8px; gap: 7px;
+      background: var(--panel); padding: 10px; border-radius: 10px;
+    }
+    .transport-row { display: flex; align-items: center; gap: 9px; width: 100%; }
+    .play-btn {
+      background: var(--accent); color: #000; border: none; width: 36px; height: 36px;
+      border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    }
+    .time-info { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .clip-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; align-items: center;
+    }
+    .clip-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 9px; font-size: 0.74rem; display: flex; align-items: center; gap: 6px;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .clip-card.active { border-color: var(--accent); background: rgba(0, 229, 255, 0.14); }
+    .clip-del { color: var(--danger); font-weight: 900; cursor: pointer; padding: 0 3px; }
+
+    .speed-legend { display: flex; justify-content: space-between; font-size: 0.67rem; color: var(--muted); }
+
+    /* Sub Tool Tabs */
+    .tool-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tool-nav::-webkit-scrollbar { display: none; }
+    .tool-tab {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .tool-tab.active { border-color: var(--accent); background: rgba(0, 229, 255, 0.14); color: var(--accent); }
+
+    .tool-panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; display: none; flex-direction: column; gap: 10px;
+    }
+    .tool-panel.active { display: flex; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
+    .control-group label { font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+    .chip-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 9px; border-radius: 9px; font-size: 0.77rem; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .chip-btn.active, .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-slow { border-color: var(--slow); color: #93c5fd; }
+    .btn-fast { border-color: var(--fast); color: #fdba74; }
+    .btn-danger { border-color: var(--danger); color: #fca5a5; }
+    .btn-export {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      border: none; padding: 8px 13px; border-radius: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .btn-export:disabled { opacity: 0.5; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; width: 100%;
+    }
+    input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--card); }
+
+    .track-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .track-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; }
+
+    .upload-zone {
+      border: 2px dashed var(--border); background: var(--panel); border-radius: 16px;
+      padding: 26px 14px; text-align: center; cursor: pointer;
+    }
+    .upload-zone:hover { border-color: var(--accent); }
+    .export-status {
+      display: none; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--normal);
+      color: #a7f3d0; padding: 9px; border-radius: 10px; font-size: 0.81rem; text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🌍 Bolkar Studio Max <span class="badge">PRO EDITION</span></div>
+  <button class="btn-export" id="globalSaveBtn" onclick="handleGlobalSave()" style="display:none;">⬇️ Save / Download</button>
+</header>
+
+<div class="suite-nav">
+  <button class="suite-btn active" onclick="switchSuite('video', this)">🎬 Multi-Video & Cut</button>
+  <button class="suite-btn" onclick="switchSuite('photo', this)">🖼️ Online Photo Studio</button>
+  <button class="suite-btn" onclick="switchSuite('audio', this)">🎙️ Voice & Audio</button>
+  <button class="suite-btn" onclick="switchSuite('pdf', this)">📄 Script & PDF</button>
+</div>
+
+<div class="container">
+  <!-- GLOBAL VOICE COMMAND BAR -->
+  <div class="voice-bar">
+    <div class="voice-info">
+      <div class="voice-status" id="voiceStatus">🎙️ Mic dabakar bolkar edit karein</div>
+      <div class="voice-transcript" id="voiceTranscript">Bolein: "Beech se cut karo", "Slow karo", "Tej karo", "Glitch effect", "Title likho SK INDIAN"</div>
+    </div>
+    <button class="mic-btn" id="micBtn" onclick="toggleVoice()">🎙️ Bolkar Edit</button>
+  </div>
+
+  <!-- QUICK VOICE CHIPS -->
+  <div class="voice-hints">
+    <span class="hint-pill" onclick="processVoiceCommand('beech se cut karo')">✂️ "Beech se cut karo"</span>
+    <span class="hint-pill" onclick="processVoiceCommand('slow karo')">🐢 "Slow karo"</span>
+    <span class="hint-pill" onclick="processVoiceCommand('tej karo')">⚡ "Tej karo"</span>
+    <span class="hint-pill" onclick="processVoiceCommand('glitch effect lagao')">📺 "Glitch FX"</span>
+    <span class="hint-pill" onclick="processVoiceCommand('shake effect lagao')">📳 "Shake FX"</span>
+    <span class="hint-pill" onclick="processVoiceCommand('reels template lagao')">📱 "Reels template"</span>
+    <span class="hint-pill" onclick="processVoiceCommand('title likho SK INDIAN')">🔤 "Title likho SK INDIAN"</span>
+  </div>
+
+  <!-- ==================== 1. MULTI-CLIP VIDEO STUDIO ==================== -->
+  <div id="suiteVideo">
+    <div class="upload-zone" id="videoUploadBox" onclick="document.getElementById('videoInput').click()">
+      <h3>📹 1 ya 2-3 Videos Ek Saath Chunein (Gallery se Upload Karein)</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:5px;">
+        2-3 videos ko ek saath jodein, beech mein se cut karein, alag Song & Audio tracks lagayein aur HD download karein
+      </p>
+      <input type="file" id="videoInput" accept="video/*" multiple class="hidden" onchange="handleVideoFiles(event)" />
+    </div>
+
+    <div id="videoWorkspace" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="export-status" id="exportStatus">⏳ Poori Multi-Clip Video + Songs render ho rahi hai... Kripya wait karein.</div>
+
+      <div class="stage-wrap">
+        <div class="stage-badges">
+          <span class="pill-tag" id="clipCountBadge">🎞️ Clip 1 / 1</span>
+          <span class="pill-tag" id="liveSpeedBadge">▶️ Speed: 1.0x</span>
+        </div>
+        <canvas id="videoCanvas"></canvas>
+        <div class="transport">
+          <div class="transport-row">
+            <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+            <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" oninput="seekGlobal(this.value)" />
+            <span class="time-info" id="timeDisplay">00:00 / 00:00</span>
+          </div>
+          <!-- Merged Video Clips Strip -->
+          <div class="clip-strip" id="clipTimelineStrip"></div>
+          <!-- Speed Ramp Strip -->
+          <canvas id="speedTimelineCanvas" height="8" style="width:100%; height:8px; border-radius:6px;"></canvas>
+          <div class="speed-legend"><span>🔵 Slow-Mo</span><span>🟢 Normal</span><span>🟠 Tej (Fast)</span></div>
+        </div>
+      </div>
+
+      <!-- Tool Navigation -->
+      <div class="tool-nav">
+        <button class="tool-tab active" onclick="openVTab('vMergeCut', this)">✂️ Merge & Beech Cut</button>
+        <button class="tool-tab" onclick="openVTab('vAudioTracks', this)">🎵 Audio & Songs Cut</button>
+        <button class="tool-tab" onclick="openVTab('vSpeed', this)">⚡ Slow / Tej</button>
+        <button class="tool-tab" onclick="openVTab('vTemplates', this)">🎭 Templates & BG</button>
+        <button class="tool-tab" onclick="openVTab('vFx', this)">✨ FX & Color</button>
+        <button class="tool-tab" onclick="openVTab('vText', this)">🔤 Title & Sticker</button>
+      </div>
+
+      <!-- 1. Merge 2-3 Videos & Cut from Middle -->
+      <div class="tool-panel active" id="vMergeCut">
+        <div class="grid-2">
+          <button class="chip-btn" onclick="document.getElementById('addMoreVideoInput').click()" style="border-color:var(--accent); color:var(--accent);">➕ 2-3 Videos Aur Jodein</button>
+          <button class="chip-btn btn-danger" onclick="splitVideoAtPlayhead()">✂️ Playhead Par Split / Cut</button>
+          <input type="file" id="addMoreVideoInput" accept="video/*" multiple class="hidden" onchange="handleVideoFiles(event)" />
+        </div>
+        <div class="grid-3">
+          <button class="chip-btn active" onclick="setTransition('none', this)">Cut Transition</button>
+          <button class="chip-btn" onclick="setTransition('fade', this)">🌫️ Crossfade</button>
+          <button class="chip-btn" onclick="setTransition('flash', this)">⚡ Flash Cut</button>
+        </div>
+        <div class="track-box">
+          <div class="track-header"><span>✂️ Badi Video Ko Beech Mein Se Cut Karein</span></div>
+          <div class="grid-3">
+            <input type="number" id="vCutStart" placeholder="Start Sec (e.g. 3)" step="0.5" />
+            <input type="number" id="vCutEnd" placeholder="End Sec (e.g. 6)" step="0.5" />
+            <button class="chip-btn btn-danger" onclick="cutVideoMiddleRange()">🗑️ Beech Hissa Hatayein</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Separate Audio & Background Songs + Middle Cut -->
+      <div class="tool-panel" id="vAudioTracks">
+        <div class="grid-2">
+          <button class="chip-btn" id="muteBtn" onclick="toggleMute()">🔊 Original Video Sound: ON</button>
+          <button class="chip-btn" onclick="resetAllVideo()">♻️ Reset All Edits</button>
+        </div>
+
+        <!-- Track A: Voiceover / Extra Audio -->
+        <div class="track-box">
+          <div class="track-header">
+            <span>🎙️ Track 1: Alag Audio / Voiceover</span>
+            <button class="chip-btn" onclick="document.getElementById('audioTrackInput').click()">+ Add Audio</button>
+            <input type="file" id="audioTrackInput" accept="audio/*" class="hidden" onchange="loadExtraAudio(event)" />
+          </div>
+          <div id="audioTrackInfo" style="font-size:0.74rem; color:var(--muted);">Koi alag audio nahi joda gaya</div>
+          <div class="grid-4">
+            <input type="number" id="aTrimS" placeholder="Start s" step="0.5" onchange="updateAudioTrim()" />
+            <input type="number" id="aTrimE" placeholder="End s" step="0.5" onchange="updateAudioTrim()" />
+            <input type="number" id="aCutS" placeholder="Cut Start" step="0.5" />
+            <input type="number" id="aCutE" placeholder="Cut End" step="0.5" />
+          </div>
+          <div class="grid-2">
+            <button class="chip-btn btn-danger" onclick="cutAudioMiddle('voice')">✂️ Audio Beech Se Cut</button>
+            <button class="chip-btn" onclick="clearCut('voice')">♻️ Undo Audio Cut</button>
+          </div>
+        </div>
+
+        <!-- Track B: Background Song -->
+        <div class="track-box">
+          <div class="track-header">
+            <span>🎵 Track 2: Background Song (MP3)</span>
+            <button class="chip-btn" onclick="document.getElementById('songTrackInput').click()">+ Add Song</button>
+            <input type="file" id="songTrackInput" accept="audio/*" class="hidden" onchange="loadBgSong(event)" />
+          </div>
+          <div id="songTrackInfo" style="font-size:0.74rem; color:var(--muted);">Koi song nahi joda gaya</div>
+          <div class="grid-4">
+            <input type="number" id="sTrimS" placeholder="Start s" step="0.5" onchange="updateSongTrim()" />
+            <input type="number" id="sTrimE" placeholder="End s" step="0.5" onchange="updateSongTrim()" />
+            <input type="number" id="sCutS" placeholder="Cut Start" step="0.5" />
+            <input type="number" id="sCutE" placeholder="Cut End" step="0.5" />
+          </div>
+          <div class="grid-2">
+            <button class="chip-btn btn-danger" onclick="cutAudioMiddle('song')">✂️ Song Beech Se Cut</button>
+            <button class="chip-btn" onclick="clearCut('song')">♻️ Undo Song Cut</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Slow / Tej Speed Ramping -->
+      <div class="tool-panel" id="vSpeed">
+        <div class="grid-3">
+          <button class="chip-btn btn-slow" onclick="setLiveSpeed(0.45)">🐢 Slow (0.45x)</button>
+          <button class="chip-btn" onclick="setLiveSpeed(1.0)">▶️ Normal (1.0x)</button>
+          <button class="chip-btn btn-fast" onclick="setLiveSpeed(1.8)">⚡ Tej (1.8x)</button>
+        </div>
+        <div class="grid-3">
+          <input type="number" id="segStartInput" placeholder="Start Sec" />
+          <input type="number" id="segEndInput" placeholder="End Sec" />
+          <button class="chip-btn btn-slow" onclick="applyManualRange(0.45)">🐢 Beech Slow</button>
+        </div>
+      </div>
+
+      <!-- 4. Templates & Background -->
+      <div class="tool-panel" id="vTemplates">
+        <div class="grid-4">
+          <button class="chip-btn active" onclick="setRatio('orig', this)">Orig</button>
+          <button class="chip-btn" onclick="setRatio('9:16', this)">9:16</button>
+          <button class="chip-btn" onclick="setRatio('16:9', this)">16:9</button>
+          <button class="chip-btn" onclick="setRatio('1:1', this)">1:1</button>
+        </div>
+        <div class="grid-3">
+          <button class="chip-btn active" onclick="setTemplate('none', this)">No Template</button>
+          <button class="chip-btn" onclick="setTemplate('reels', this)">📱 Reels Viral</button>
+          <button class="chip-btn" onclick="setTemplate('news', this)">📰 Breaking News</button>
+          <button class="chip-btn" onclick="setTemplate('cinema', this)">🎬 Movie Bars</button>
+          <button class="chip-btn" onclick="setTemplate('love', this)">💖 Romantic</button>
+          <button class="chip-btn" onclick="setTemplate('gaming', this)">🔥 Neon Pro</button>
+        </div>
+        <div class="grid-4">
+          <button class="chip-btn active" onclick="setBgStyle('black', this)">⬛ Black</button>
+          <button class="chip-btn" onclick="setBgStyle('blur', this)">🌫️ Blur</button>
+          <button class="chip-btn" onclick="setBgStyle('blue', this)">🌌 Blue</button>
+          <button class="chip-btn" onclick="setBgStyle('gold', this)">👑 Gold</button>
+        </div>
+      </div>
+
+      <!-- 5. FX & Color Grading -->
+      <div class="tool-panel" id="vFx">
+        <div class="grid-4">
+          <button class="chip-btn" onclick="toggleFx('glitch')" id="fxGlitchBtn">📺 Glitch</button>
+          <button class="chip-btn" onclick="toggleFx('shake')" id="fxShakeBtn">📳 Shake</button>
+          <button class="chip-btn" onclick="toggleFx('pulse')" id="fxPulseBtn">💓 Zoom</button>
+          <button class="chip-btn" onclick="toggleFlip()">↔️ Flip</button>
+        </div>
+        <div class="grid-3">
+          <button class="chip-btn active" onclick="applyPreset('none', this)">Normal</button>
+          <button class="chip-btn" onclick="applyPreset('cinema', this)">🎬 Cinema</button>
+          <button class="chip-btn" onclick="applyPreset('warm', this)">☀️ Golden</button>
+          <button class="chip-btn" onclick="applyPreset('vivid', this)">🌈 Vivid</button>
+          <button class="chip-btn" onclick="applyPreset('bw', this)">🖤 B&W</button>
+          <button class="chip-btn" onclick="applyPreset('vintage', this)">📼 Vintage</button>
+        </div>
+        <div class="grid-2">
+          <div class="control-group"><label>Brightness <span id="vBrightVal">100%</span></label><input type="range" id="vBright" min="50" max="160" value="100" oninput="renderFrame()" /></div>
+          <div class="control-group"><label>Contrast <span id="vContrastVal">100%</span></label><input type="range" id="vContrast" min="50" max="170" value="100" oninput="renderFrame()" /></div>
+          <div class="control-group"><label>Saturation <span id="vSatVal">100%</span></label><input type="range" id="vSat" min="0" max="200" value="100" oninput="renderFrame()" /></div>
+          <div class="control-group"><label>Vignette <span id="vVigVal">0%</span></label><input type="range" id="vVig" min="0" max="80" value="0" oninput="renderFrame()" /></div>
+        </div>
+      </div>
+
+      <!-- 6. Title & Sticker -->
+      <div class="tool-panel" id="vText">
+        <div class="grid-2">
+          <div class="control-group"><label>Title / Channel Name</label><input type="text" id="overlayText" placeholder="Bolein: Title likho..." oninput="renderFrame()" /></div>
+          <div class="control-group">
+            <label>Sticker</label>
+            <select id="overlaySticker" onchange="renderFrame()">
+              <option value="">None</option><option value="🔥">🔥 Fire</option><option value="👑">👑 King</option>
+              <option value="🦁">🦁 Sheru</option><option value="💯">💯 100%</option><option value="❤️">❤️ Heart</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="control-group"><label>Color</label><input type="color" id="textColor" value="#ffffff" oninput="renderFrame()" /></div>
+          <div class="control-group"><label>Position Y</label><input type="range" id="textPosY" min="15" max="90" value="84" oninput="renderFrame()" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ONLINE PHOTO STUDIO ==================== -->
+  <div id="suitePhoto" class="hidden">
+    <div class="upload-zone" id="photoUploadBox" onclick="document.getElementById('photoInput').click()">
+      <h3>🖼️ Online Photo Editor (DSLR Filters, Blur, Rotate, Stickers & HD Save)</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Gallery se photo upload karein aur turant edit karke download karein</p>
+      <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="loadPhoto(event)" />
+    </div>
+
+    <div id="photoWorkspace" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="grid-3">
+        <button class="chip-btn" onclick="document.getElementById('photoInput').click()">🔄 Change Photo</button>
+        <button class="chip-btn" onclick="rotatePhoto()">↪️ Rotate 90°</button>
+        <button class="chip-btn" onclick="flipPhoto()">↔️ Flip</button>
+      </div>
+      <div class="stage-wrap"><canvas id="photoCanvas"></canvas></div>
+      <div class="tool-panel active">
+        <div class="grid-4">
+          <button class="chip-btn active" onclick="setPhotoPreset('none', this)">Normal</button>
+          <button class="chip-btn" onclick="setPhotoPreset('vivid', this)">🌈 Vivid</button>
+          <button class="chip-btn" onclick="setPhotoPreset('bw', this)">🖤 B&W</button>
+          <button class="chip-btn" onclick="setPhotoPreset('warm', this)">☀️ Golden</button>
+        </div>
+        <div class="grid-2">
+          <div class="control-group"><label>Brightness</label><input type="range" id="pBright" min="50" max="160" value="100" oninput="drawPhoto()" /></div>
+          <div class="control-group"><label>Contrast</label><input type="range" id="pContrast" min="50" max="170" value="100" oninput="drawPhoto()" /></div>
+          <div class="control-group"><label>Saturation</label><input type="range" id="pSat" min="0" max="200" value="100" oninput="drawPhoto()" /></div>
+          <div class="control-group"><label>Blur</label><input type="range" id="pBlur" min="0" max="12" value="0" oninput="drawPhoto()" /></div>
+        </div>
+        <div class="grid-2">
+          <input type="text" id="pText" placeholder="Photo par text likhein..." oninput="drawPhoto()" />
+          <select id="pSticker" onchange="drawPhoto()">
+            <option value="">Sticker Chunein</option><option value="🔥">🔥 Fire</option><option value="👑">👑 King</option><option value="❤️">❤️ Heart</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. VOICE & AUDIO STUDIO ==================== -->
+  <div id="suiteAudio" class="hidden">
+    <div class="tool-panel active">
+      <h3>🎙️ Voice Recorder & Cartoon/Bass Changer</h3>
+      <div class="grid-2">
+        <button class="chip-btn" id="recStartBtn" onclick="startAudioRec()" style="border-color:var(--accent); color:var(--accent);">🔴 Start Recording</button>
+        <button class="chip-btn" id="recStopBtn" onclick="stopAudioRec()" disabled>⏹️ Stop Recording</button>
+      </div>
+      <audio id="recordedAudioPlayer" controls style="width:100%;" class="hidden"></audio>
+      <div class="grid-3">
+        <button class="chip-btn" onclick="setAudioEffect(0.75)">🦁 Heavy Bass</button>
+        <button class="chip-btn" onclick="setAudioEffect(1.0)">🗣️ Normal</button>
+        <button class="chip-btn" onclick="setAudioEffect(1.45)">🐿️ Cartoon / Funny</button>
+      </div>
+      <a id="downloadAudioLink" class="btn-export hidden" style="text-align:center; text-decoration:none;">⬇️ Download Voice Recording</a>
+    </div>
+  </div>
+
+  <!-- ==================== 4. SCRIPT & PDF MAKER ==================== -->
+  <div id="suitePdf" class="hidden">
+    <div class="tool-panel active">
+      <h3>📄 Bolkar Script Likhein & PDF Save Karein</h3>
+      <input type="text" id="pdfTitle" placeholder="Document Title (Jaise: Mera Video Script)" />
+      <textarea id="pdfBody" rows="7" placeholder="Yahan likhein ya Mic dabakar bolte jayein..."></textarea>
+      <div class="grid-2">
+        <button class="chip-btn" onclick="document.getElementById('pdfBody').value=''">🗑️ Clear</button>
+        <button class="btn-export" onclick="exportToPDF()">🖨️ Save / Print PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<video id="srcVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+<audio id="extraAudioEl" class="hidden"></audio>
+<audio id="bgSongEl" class="hidden"></audio>
+
+<script>
+  let currentSuite = 'video';
+  const video = document.getElementById('srcVideo');
+  const vCanvas = document.getElementById('videoCanvas');
+  const vCtx = vCanvas.getContext('2d');
+  const extraAudio = document.getElementById('extraAudioEl');
+  const bgSong = document.getElementById('bgSongEl');
+  const speedBarCanvas = document.getElementById('speedTimelineCanvas');
+  const sbCtx = speedBarCanvas.getContext('2d');
+
+  // Playlist of Video Clips: [{ id, name, url, start, end }]
+  let clips = [];
+  let activeClipIdx = 0;
+  let isPlaying = false;
+  let speedKeyframes = [{ time: 0, rate: 1.0 }];
+
+  // Audio Track States (Trim + Middle Cut Exclusion)
+  let voiceTrack = { loaded: false, trimS: 0, trimE: 0, cutS: -1, cutE: -1 };
+  let songTrack = { loaded: false, trimS: 0, trimE: 0, cutS: -1, cutE: -1 };
+
+  let vState = {
+    ratio: 'orig', bgStyle: 'black', template: 'none', transition: 'none', flip: false,
+    fxGlitch: false, fxShake: false, fxPulse: false,
+    muted: false, isExporting: false, filterExtra: ''
+  };
+
+  function switchSuite(suite, btn) {
+    currentSuite = suite;
+    document.querySelectorAll('.suite-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['Video', 'Photo', 'Audio', 'Pdf'].forEach(s => {
+      document.getElementById('suite' + s).classList.toggle('hidden', s.toLowerCase() !== suite);
+    });
+    const saveBtn = document.getElementById('globalSaveBtn');
+    if (suite === 'video' && clips.length > 0) saveBtn.style.display = 'inline-block';
+    else if (suite === 'photo' && pImg.width) saveBtn.style.display = 'inline-block';
+    else if (suite === 'pdf') saveBtn.style.display = 'inline-block';
+    else saveBtn.style.display = 'none';
+  }
+
+  function handleGlobalSave() {
+    if (currentSuite === 'video') exportVideo();
+    else if (currentSuite === 'photo') downloadPhoto();
+    else if (currentSuite === 'pdf') exportToPDF();
+  }
+
+  // --- MULTI-CLIP VIDEO ENGINE ---
+  function handleVideoFiles(e) {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    let loadedCount = 0;
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      const tempV = document.createElement('video');
+      tempV.src = url;
+      tempV.onloadedmetadata = () => {
+        clips.push({ id: Date.now() + Math.random(), name: file.name.slice(0, 14), url, start: 0, end: tempV.duration });
+        loadedCount++;
+        if (loadedCount === files.length) {
+          document.getElementById('videoUploadBox').classList.add('hidden');
+          document.getElementById('videoWorkspace').classList.remove('hidden');
+          document.getElementById('globalSaveBtn').style.display = 'inline-block';
+          renderClipStrip();
+          if (clips.length === files.length) loadClip(0, false);
+          speakFeedback(`${files.length} video clip jud gayi hain`);
+        }
+      };
+    });
+  }
+
+  function renderClipStrip() {
+    const strip = document.getElementById('clipTimelineStrip');
+    strip.innerHTML = '';
+    clips.forEach((c, idx) => {
+      const dur = (c.end - c.start).toFixed(1);
+      const div = document.createElement('div');
+      div.className = 'clip-card' + (idx === activeClipIdx ? ' active' : '');
+      div.innerHTML = `<span onclick="loadClip(${idx}, false)">🎞️ #${idx + 1} ${c.name} (${dur}s)</span>` +
+        (clips.length > 1 ? `<span class="clip-del" onclick="removeClip(${idx})">✕</span>` : '');
+      strip.appendChild(div);
+    });
+    document.getElementById('clipCountBadge').textContent = `🎞️ Clip ${activeClipIdx + 1} / ${clips.length}`;
+  }
+
+  function loadClip(idx, autoPlay) {
+    if (!clips[idx]) return;
+    activeClipIdx = idx;
+    const c = clips[idx];
+    renderClipStrip();
+    if (video.src !== c.url) {
+      video.src = c.url;
+      video.onloadedmetadata = () => {
+        setupCanvasSize();
+        video.currentTime = c.start;
+        setTimeout(() => { renderFrame(); drawSpeedTimeline(); }, 100);
+        if (autoPlay) video.play();
+      };
+    } else {
+      video.currentTime = c.start;
+      renderFrame();
+      if (autoPlay) video.play();
+    }
+  }
+
+  function removeClip(idx) {
+    clips.splice(idx, 1);
+    if (activeClipIdx >= clips.length) activeClipIdx = Math.max(0, clips.length - 1);
+    renderClipStrip();
+    loadClip(activeClipIdx, false);
+  }
+
+  function getTotalTimelineDuration() {
+    return clips.reduce((acc, c) => acc + Math.max(0.1, c.end - c.start), 0);
+  }
+
+  function getGlobalCurrentTime() {
+    let sum = 0;
+    for (let i = 0; i < activeClipIdx; i++) sum += (clips[i].end - clips[i].start);
+    if (clips[activeClipIdx]) sum += Math.max(0, video.currentTime - clips[activeClipIdx].start);
+    return sum;
+  }
+
+  // Split video at playhead into 2 clips
+  function splitVideoAtPlayhead() {
+    const c = clips[activeClipIdx];
+    if (!c) return;
+    const splitPoint = video.currentTime;
+    if (splitPoint <= c.start + 0.3 || splitPoint >= c.end - 0.3) {
+      speakFeedback('Beech mein kahin playhead le jakar split karein');
+      return;
+    }
+    const firstHalf = { ...c, id: Date.now(), end: splitPoint };
+    const secondHalf = { ...c, id: Date.now() + 1, start: splitPoint };
+    clips.splice(activeClipIdx, 1, firstHalf, secondHalf);
+    renderClipStrip();
+    speakFeedback('Video ko beech mein se split kar diya hai. Ab kisi bhi tukde ko delete kar sakte hain');
+  }
+
+  // Cut out a middle range from current video clip
+  function cutVideoMiddleRange() {
+    const c = clips[activeClipIdx];
+    if (!c) return;
+    const s = parseFloat(document.getElementById('vCutStart').value);
+    const e = parseFloat(document.getElementById('vCutEnd').value);
+    if (isNaN(s) || isNaN(e) || s >= e || s < c.start || e > c.end) {
+      speakFeedback('Sahi Start aur End second dalein');
+      return;
+    }
+    const part1 = { ...c, id: Date.now(), end: s };
+    const part2 = { ...c, id: Date.now() + 1, start: e };
+    const replacement = [];
+    if (part1.end - part1.start > 0.2) replacement.push(part1);
+    if (part2.end - part2.start > 0.2) replacement.push(part2);
+    if (replacement.length) {
+      clips.splice(activeClipIdx, 1, ...replacement);
+      renderClipStrip();
+      loadClip(activeClipIdx, false);
+      speakFeedback(`${s} se ${e} second ka beech ka hissa cut karke hata diya hai`);
+    }
+  }
+
+  function setTransition(tr, btn) {
+    vState.transition = tr;
+    btn.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // --- SEPARATE AUDIO & SONG TRACKS + MIDDLE CUT ---
+  function loadExtraAudio(e) {
+    const f = e.target.files[0]; if (!f) return;
+    extraAudio.src = URL.createObjectURL(f);
+    extraAudio.onloadedmetadata = () => {
+      voiceTrack = { loaded: true, trimS: 0, trimE: extraAudio.duration, cutS: -1, cutE: -1 };
+      document.getElementById('aTrimS').value = 0;
+      document.getElementById('aTrimE').value = extraAudio.duration.toFixed(1);
+      document.getElementById('audioTrackInfo').textContent = `✅ ${f.name} (${extraAudio.duration.toFixed(1)}s)`;
+    };
+  }
+
+  function loadBgSong(e) {
+    const f = e.target.files[0]; if (!f) return;
+    bgSong.src = URL.createObjectURL(f);
+    bgSong.onloadedmetadata = () => {
+      songTrack = { loaded: true, trimS: 0, trimE: bgSong.duration, cutS: -1, cutE: -1 };
+      document.getElementById('sTrimS').value = 0;
+      document.getElementById('sTrimE').value = bgSong.duration.toFixed(1);
+      document.getElementById('songTrackInfo').textContent = `✅ ${f.name} (${bgSong.duration.toFixed(1)}s)`;
+    };
+  }
+
+  function updateAudioTrim() {
+    voiceTrack.trimS = parseFloat(document.getElementById('aTrimS').value) || 0;
+    voiceTrack.trimE = parseFloat(document.getElementById('aTrimE').value) || extraAudio.duration;
+  }
+
+  function updateSongTrim() {
+    songTrack.trimS = parseFloat(document.getElementById('sTrimS').value) || 0;
+    songTrack.trimE = parseFloat(document.getElementById('sTrimE').value) || bgSong.duration;
+  }
+
+  function cutAudioMiddle(which) {
+    if (which === 'voice' && voiceTrack.loaded) {
+      voiceTrack.cutS = parseFloat(document.getElementById('aCutS').value) || -1;
+      voiceTrack.cutE = parseFloat(document.getElementById('aCutE').value) || -1;
+      speakFeedback('Audio ka beech ka hissa cut kar diya hai');
+    } else if (which === 'song' && songTrack.loaded) {
+      songTrack.cutS = parseFloat(document.getElementById('sCutS').value) || -1;
+      songTrack.cutE = parseFloat(document.getElementById('sCutE').value) || -1;
+      speakFeedback('Song ka beech ka hissa cut kar diya hai');
+    }
+  }
+
+  function clearCut(which) {
+    if (which === 'voice') { voiceTrack.cutS = -1; voiceTrack.cutE = -1; }
+    else { songTrack.cutS = -1; songTrack.cutE = -1; }
+    speakFeedback('Cut hata diya hai');
+  }
+
+  function syncAudioTracks() {
+    if (voiceTrack.loaded && !extraAudio.paused) {
+      if (voiceTrack.cutS >= 0 && extraAudio.currentTime >= voiceTrack.cutS && extraAudio.currentTime < voiceTrack.cutE) {
+        extraAudio.currentTime = voiceTrack.cutE;
+      }
+      if (extraAudio.currentTime >= voiceTrack.trimE) extraAudio.currentTime = voiceTrack.trimS;
+    }
+    if (songTrack.loaded && !bgSong.paused) {
+      if (songTrack.cutS >= 0 && bgSong.currentTime >= songTrack.cutS && bgSong.currentTime < songTrack.cutE) {
+        bgSong.currentTime = songTrack.cutE;
+      }
+      if (bgSong.currentTime >= songTrack.trimE) bgSong.currentTime = songTrack.trimS;
+    }
+  }
+
+  // --- VOICE COMMANDS ---
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null, isListening = false;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'hi-IN';
+    recognition.onstart = () => {
+      isListening = true;
+      document.getElementById('micBtn').classList.add('listening');
+      document.getElementById('micBtn').textContent = '🛑 Sun raha hoon...';
+    };
+    recognition.onresult = (e) => {
+      const text = e.results[e.results.length - 1][0].transcript;
+      document.getElementById('voiceTranscript').textContent = `Aapne kaha: "${text}"`;
+      if (e.results[e.results.length - 1].isFinal) processVoiceCommand(text);
+    };
+    recognition.onend = () => {
+      isListening = false;
+      document.getElementById('micBtn').classList.remove('listening');
+      document.getElementById('micBtn').textContent = '🎙️ Bolkar Edit';
+    };
+  }
+
+  function toggleVoice() {
+    if (!recognition) { alert('Kripya Google Chrome use karein.'); return; }
+    if (isListening) recognition.stop(); else recognition.start();
+  }
+
+  function speakFeedback(msg) {
+    document.getElementById('voiceStatus').textContent = '✅ ' + msg;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = 'hi-IN';
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  function processVoiceCommand(raw) {
+    const cmd = raw.toLowerCase().trim();
+    if (currentSuite === 'pdf' && !cmd.includes('pdf') && !cmd.includes('save')) {
+      const box = document.getElementById('pdfBody');
+      box.value += (box.value ? ' ' : '') + raw;
+      speakFeedback('Script mein likh diya');
+      return;
+    }
+    const nums = cmd.match(/\d+(\.\d+)?/g);
+    if (cmd.includes('cut') || cmd.includes('kaat') || cmd.includes('split')) {
+      splitVideoAtPlayhead();
+    } else if (cmd.includes('slow') || cmd.includes('dhire')) {
+      if (nums && nums.length >= 2) { setRangeSpeed(parseFloat(nums[0]), parseFloat(nums[1]), 0.45); speakFeedback('Beech mein slow kar diya'); }
+      else { setLiveSpeed(0.45); speakFeedback('Slow motion kar diya'); }
+    } else if (cmd.includes('tej') || cmd.includes('tez') || cmd.includes('fast')) {
+      setLiveSpeed(1.8); speakFeedback('Video tej kar di');
+    } else if (cmd.includes('glitch')) {
+      toggleFx('glitch'); speakFeedback('Glitch effect laga diya');
+    } else if (cmd.includes('shake')) {
+      toggleFx('shake'); speakFeedback('Shake effect laga diya');
+    } else if (cmd.includes('reels')) {
+      setRatio('9:16'); setTemplate('reels'); speakFeedback('Reels template laga diya');
+    } else if (cmd.includes('news')) {
+      setTemplate('news'); renderFrame(); speakFeedback('Breaking news template laga diya');
+    } else if (cmd.includes('title') || cmd.includes('likho')) {
+      const clean = raw.replace(/title|likho|text|lagao|karo/gi, '').trim() || 'SK INDIAN';
+      document.getElementById('overlayText').value = clean;
+      document.getElementById('pText').value = clean;
+      renderFrame(); drawPhoto(); speakFeedback(`${clean} likh diya`);
+    } else if (cmd.includes('play') || cmd.includes('chalao')) {
+      if (!isPlaying) togglePlay();
+    } else if (cmd.includes('pause') || cmd.includes('roko')) {
+      if (isPlaying) togglePlay();
+    } else if (cmd.includes('save') || cmd.includes('download')) {
+      handleGlobalSave();
+    }
+  }
+
+  // --- SPEED RAMPING ---
+  function setLiveSpeed(rate) {
+    const t = parseFloat(getGlobalCurrentTime().toFixed(2));
+    speedKeyframes = speedKeyframes.filter(k => Math.abs(k.time - t) > 0.25);
+    speedKeyframes.push({ time: t, rate });
+    speedKeyframes.sort((a, b) => a.time - b.time);
+    if (speedKeyframes[0].time > 0) speedKeyframes.unshift({ time: 0, rate: 1.0 });
+    video.playbackRate = rate;
+    document.getElementById('liveSpeedBadge').textContent = rate < 0.9 ? `🐢 Slow: ${rate}x` : (rate > 1.1 ? `⚡ Tej: ${rate}x` : `▶️ Speed: 1.0x`);
+    drawSpeedTimeline();
+  }
+
+  function setRangeSpeed(s, e, rate) {
+    speedKeyframes = speedKeyframes.filter(k => k.time < s || k.time > e);
+    speedKeyframes.push({ time: s, rate }, { time: e, rate: 1.0 });
+    speedKeyframes.sort((a, b) => a.time - b.time);
+    if (speedKeyframes[0].time > 0) speedKeyframes.unshift({ time: 0, rate: 1.0 });
+    drawSpeedTimeline();
+  }
+
+  function applyManualRange(rate) {
+    const s = parseFloat(document.getElementById('segStartInput').value) || 1;
+    const e = parseFloat(document.getElementById('segEndInput').value) || s + 3;
+    setRangeSpeed(s, e, rate);
+    speakFeedback(`${s} se ${e} second tak slow kar diya`);
+  }
+
+  function applyDynamicSpeed() {
+    const gTime = getGlobalCurrentTime();
+    let r = 1.0;
+    for (let i = 0; i < speedKeyframes.length; i++) {
+      if (gTime >= speedKeyframes[i].time) r = speedKeyframes[i].rate; else break;
+    }
+    if (Math.abs(video.playbackRate - r) > 0.01) {
+      video.playbackRate = r;
+      document.getElementById('liveSpeedBadge').textContent = r < 0.9 ? `🐢 Slow: ${r}x` : (r > 1.1 ? `⚡ Tej: ${r}x` : `▶️ Speed: 1.0x`);
+    }
+  }
+
+  function drawSpeedTimeline() {
+    const dur = getTotalTimelineDuration();
+    if (!dur) return;
+    const w = speedBarCanvas.width = speedBarCanvas.offsetWidth || 600, h = 8;
+    for (let i = 0; i < speedKeyframes.length; i++) {
+      const sT = speedKeyframes[i].time;
+      const eT = (i + 1 < speedKeyframes.length) ? speedKeyframes[i + 1].time : dur;
+      const r = speedKeyframes[i].rate;
+      sbCtx.fillStyle = r < 0.9 ? '#3b82f6' : (r > 1.1 ? '#f97316' : '#10b981');
+      sbCtx.fillRect((sT / dur) * w, 0, Math.max(2, ((eT - sT) / dur) * w), h);
+    }
+  }
+
+  // --- RENDER & PLAYBACK ---
+  function openVTab(id, btn) {
+    document.querySelectorAll('#videoWorkspace .tool-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('#videoWorkspace .tool-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active'); btn.classList.add('active');
+  }
+
+  function setupCanvasSize() {
+    const vw = video.videoWidth || 720, vh = video.videoHeight || 1280;
+    if (vState.ratio === '9:16') { vCanvas.width = 540; vCanvas.height = 960; }
+    else if (vState.ratio === '16:9') { vCanvas.width = 960; vCanvas.height = 540; }
+    else if (vState.ratio === '1:1') { vCanvas.width = 640; vCanvas.height = 640; }
+    else {
+      const scale = Math.min(1, 720 / Math.max(vw, vh));
+      vCanvas.width = Math.round(vw * scale); vCanvas.height = Math.round(vh * scale);
+    }
+  }
+
+  function setRatio(r, btn) {
+    vState.ratio = r;
+    if (btn) { btn.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    setupCanvasSize(); renderFrame();
+  }
+
+  function setBgStyle(bg, btn) {
+    vState.bgStyle = bg;
+    if (btn) { btn.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    renderFrame();
+  }
+
+  function setTemplate(tpl, btn) {
+    vState.template = tpl;
+    if (btn) { btn.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    renderFrame();
+  }
+
+  function toggleFx(type) {
+    if (type === 'glitch') { vState.fxGlitch = !vState.fxGlitch; document.getElementById('fxGlitchBtn').classList.toggle('active', vState.fxGlitch); }
+    if (type === 'shake') { vState.fxShake = !vState.fxShake; document.getElementById('fxShakeBtn').classList.toggle('active', vState.fxShake); }
+    if (type === 'pulse') { vState.fxPulse = !vState.fxPulse; document.getElementById('fxPulseBtn').classList.toggle('active', vState.fxPulse); }
+    renderFrame();
+  }
+
+  function toggleFlip() { vState.flip = !vState.flip; renderFrame(); }
+
+  function applyPreset(type, btn) {
+    if (btn) { btn.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    const b = document.getElementById('vBright'), c = document.getElementById('vContrast'), s = document.getElementById('vSat');
+    if (type === 'none') { b.value = 100; c.value = 100; s.value = 100; vState.filterExtra = ''; }
+    if (type === 'cinema') { b.value = 95; c.value = 130; s.value = 85; vState.filterExtra = ''; }
+    if (type === 'warm') { b.value = 108; c.value = 112; s.value = 135; vState.filterExtra = 'sepia(25%)'; }
+    if (type === 'vivid') { b.value = 105; c.value = 120; s.value = 170; vState.filterExtra = ''; }
+    if (type === 'bw') { b.value = 105; c.value = 135; s.value = 0; vState.filterExtra = ''; }
+    if (type === 'vintage') { b.value = 106; c.value = 92; s.value = 70; vState.filterExtra = 'sepia(55%)'; }
+    renderFrame();
+  }
+
+  function toggleMute() {
+    vState.muted = !vState.muted; video.muted = vState.muted;
+    document.getElementById('muteBtn').textContent = vState.muted ? '🔇 Sound: OFF' : '🔊 Original Video Sound: ON';
+  }
+
+  function resetAllVideo() {
+    vState.flip = false; vState.fxGlitch = false; vState.fxShake = false; vState.fxPulse = false;
+    vState.template = 'none'; vState.bgStyle = 'black'; vState.filterExtra = '';
+    speedKeyframes = [{ time: 0, rate: 1.0 }]; video.playbackRate = 1.0;
+    document.getElementById('vBright').value = 100; document.getElementById('vContrast').value = 100;
+    document.getElementById('vSat').value = 100; document.getElementById('vVig').value = 0;
+    document.getElementById('overlayText').value = ''; document.getElementById('overlaySticker').value = '';
+    drawSpeedTimeline(); renderFrame();
+  }
+
+  function renderFrame() {
+    if (!video.videoWidth) return;
+    const cw = vCanvas.width, ch = vCanvas.height;
+    const br = document.getElementById('vBright').value, ct = document.getElementById('vContrast').value;
+    const st = document.getElementById('vSat').value, vg = document.getElementById('vVig').value;
+    document.getElementById('vBrightVal').textContent = br + '%';
+    document.getElementById('vContrastVal').textContent = ct + '%';
+    document.getElementById('vSatVal').textContent = st + '%';
+    document.getElementById('vVigVal').textContent = vg + '%';
+
+    // Background
+    vCtx.save();
+    if (vState.bgStyle === 'blur') {
+      vCtx.filter = 'blur(22px) brightness(65%)';
+      vCtx.drawImage(video, -20, -20, cw + 40, ch + 40);
+    } else {
+      const bgMap = { black: ['#05070c', '#05070c'], blue: ['#0a1931', '#185adb'], gold: ['#2c1d05', '#b8860b'] };
+      const cols = bgMap[vState.bgStyle] || bgMap.black;
+      const g = vCtx.createLinearGradient(0, 0, cw, ch);
+      g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
+      vCtx.fillStyle = g; vCtx.fillRect(0, 0, cw, ch);
+    }
+    vCtx.restore();
+
+    // Main Video + FX
+    vCtx.save();
+    vCtx.filter = `brightness(${br}%) contrast(${ct}%) saturate(${st}%) ${vState.filterExtra}`;
+    const vr = video.videoWidth / video.videoHeight, cr = cw / ch;
+    let dw = cw, dh = ch;
+    if (vr > cr) dh = cw / vr; else dw = ch * vr;
+
+    let sx = 0, sy = 0, scale = 1;
+    if (vState.fxShake && isPlaying) { sx = (Math.random() - 0.5) * 16; sy = (Math.random() - 0.5) * 16; }
+    if (vState.fxPulse && isPlaying) { scale = 1 + Math.abs(Math.sin(video.currentTime * 6)) * 0.08; }
+
+    vCtx.translate(cw / 2 + sx, ch / 2 + sy);
+    vCtx.scale(vState.flip ? -scale : scale, scale);
+    vCtx.drawImage(video, -dw / 2, -dh / 2, dw, dh);
+
+    if (vState.fxGlitch && isPlaying && Math.random() > 0.5) {
+      vCtx.globalAlpha = 0.45;
+      vCtx.drawImage(video, -dw / 2 + 10, -dh / 2 - 4, dw, dh);
+      vCtx.globalAlpha = 1;
+    }
+    vCtx.restore();
+
+    // Transition Effect near clip start
+    const curClip = clips[activeClipIdx];
+    if (curClip && vState.transition !== 'none' && (video.currentTime - curClip.start) < 0.4) {
+      const alpha = 1 - ((video.currentTime - curClip.start) / 0.4);
+      vCtx.fillStyle = vState.transition === 'flash' ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
+      vCtx.fillRect(0, 0, cw, ch);
+    }
+
+    // Vignette
+    if (vg > 0) {
+      const grad = vCtx.createRadialGradient(cw/2, ch/2, cw*0.25, cw/2, ch/2, cw*0.75);
+      grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, `rgba(0,0,0,${vg / 100})`);
+      vCtx.fillStyle = grad; vCtx.fillRect(0, 0, cw, ch);
+    }
+
+    // Templates
+    vCtx.save();
+    if (vState.template === 'reels') {
+      vCtx.strokeStyle = '#00e5ff'; vCtx.lineWidth = 10; vCtx.strokeRect(14, 14, cw - 28, ch - 28);
+      vCtx.fillStyle = 'rgba(0, 229, 255, 0.9)'; vCtx.fillRect(24, 24, 145, 34);
+      vCtx.fillStyle = '#000'; vCtx.font = 'bold 16px sans-serif'; vCtx.fillText('🔥 TRENDING', 36, 47);
+    } else if (vState.template === 'news') {
+      vCtx.fillStyle = '#dc2626'; vCtx.fillRect(0, ch - 85, cw, 60);
+      vCtx.fillStyle = '#facc15'; vCtx.fillRect(0, ch - 115, 190, 30);
+      vCtx.fillStyle = '#000'; vCtx.font = 'bold 16px sans-serif'; vCtx.fillText('BREAKING NEWS', 16, ch - 94);
+    } else if (vState.template === 'cinema') {
+      const barH = Math.round(ch * 0.11);
+      vCtx.fillStyle = '#000'; vCtx.fillRect(0, 0, cw, barH); vCtx.fillRect(0, ch - barH, cw, barH);
+    } else if (vState.template === 'love') {
+      vCtx.strokeStyle = '#f43f5e'; vCtx.lineWidth = 12; vCtx.strokeRect(12, 12, cw - 24, ch - 24);
+    } else if (vState.template === 'gaming') {
+      vCtx.strokeStyle = '#a855f7'; vCtx.lineWidth = 10; vCtx.strokeRect(10, 10, cw - 20, ch - 20);
+    }
+    vCtx.restore();
+
+    // Text & Sticker
+    const txt = document.getElementById('overlayText').value.trim();
+    const stk = document.getElementById('overlaySticker').value;
+    const tColor = document.getElementById('textColor').value;
+    const posY = (parseInt(document.getElementById('textPosY').value) / 100) * ch;
+    if (txt || stk) {
+      vCtx.save();
+      vCtx.font = 'bold 28px sans-serif'; vCtx.textAlign = 'center';
+      vCtx.shadowColor = 'rgba(0,0,0,0.9)'; vCtx.shadowBlur = 8; vCtx.fillStyle = tColor;
+      vCtx.fillText(`${stk ? stk + ' ' : ''}${txt}`, cw / 2, posY);
+      vCtx.restore();
+    }
+  }
+
+  function playbackLoop() {
+    if (!isPlaying) return;
+    const curClip = clips[activeClipIdx];
+    if (curClip && video.currentTime >= curClip.end) {
+      if (activeClipIdx + 1 < clips.length) {
+        loadClip(activeClipIdx + 1, true);
+      } else {
+        if (vState.isExporting) { stopExportRecording(); return; }
+        loadClip(0, true);
+        if (voiceTrack.loaded) extraAudio.currentTime = voiceTrack.trimS;
+        if (songTrack.loaded) bgSong.currentTime = songTrack.trimS;
+      }
+    }
+    applyDynamicSpeed();
+    syncAudioTracks();
+    renderFrame();
+    updateTimeUI();
+    requestAnimationFrame(playbackLoop);
+  }
+
+  function togglePlay() {
+    if (!clips.length) return;
+    if (!isPlaying) {
+      isPlaying = true;
+      video.play();
+      if (voiceTrack.loaded) extraAudio.play();
+      if (songTrack.loaded) bgSong.play();
+      document.getElementById('playPauseBtn').textContent = '⏸';
+      playbackLoop();
+    } else {
+      isPlaying = false;
+      video.pause(); extraAudio.pause(); bgSong.pause();
+      document.getElementById('playPauseBtn').textContent = '▶';
+    }
+  }
+
+  function seekGlobal(val) {
+    const total = getTotalTimelineDuration();
+    let target = (val / 100) * total;
+    for (let i = 0; i < clips.length; i++) {
+      const len = clips[i].end - clips[i].start;
+      if (target <= len) {
+        if (activeClipIdx !== i) loadClip(i, isPlaying);
+        video.currentTime = clips[i].start + target;
+        break;
+      }
+      target -= len;
+    }
+    updateTimeUI(); renderFrame();
+  }
+
+  function updateTimeUI() {
+    const cur = getGlobalCurrentTime(), dur = Math.max(0.1, getTotalTimelineDuration());
+    document.getElementById('seekBar').value = Math.min(100, (cur / dur) * 100);
+    document.getElementById('timeDisplay').textContent = `${fmt(cur)} / ${fmt(dur)}`;
+  }
+
+  function fmt(sec) {
+    return `${Math.floor(sec / 60).toString().padStart(2, '0')}:${Math.floor(sec % 60).toString().padStart(2, '0')}`;
+  }
+
+  let mediaRecorder, recordedChunks = [];
+  function exportVideo() {
+    if (vState.isExporting || !clips.length) return;
+    vState.isExporting = true; recordedChunks = [];
+    document.getElementById('exportStatus').style.display = 'block';
+    isPlaying = false; video.pause();
+    loadClip(0, false);
+
+    const canvasStream = vCanvas.captureStream(30);
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+      if (!vState.muted) {
+        const vSrc = audioCtx.createMediaElementSource(video);
+        vSrc.connect(dest); vSrc.connect(audioCtx.destination);
+      }
+      if (voiceTrack.loaded) {
+        const aSrc = audioCtx.createMediaElementSource(extraAudio);
+        aSrc.connect(dest); aSrc.connect(audioCtx.destination);
+      }
+      if (songTrack.loaded) {
+        const sSrc = audioCtx.createMediaElementSource(bgSong);
+        sSrc.connect(dest); sSrc.connect(audioCtx.destination);
+      }
+      dest.stream.getAudioTracks().forEach(t => canvasStream.addTrack(t));
+    } catch (e) {}
+
+    mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bolkar_Studio_Max_${Date.now()}.webm`;
+      a.click();
+      document.getElementById('exportStatus').style.display = 'none';
+      vState.isExporting = false; isPlaying = false;
+      document.getElementById('playPauseBtn').textContent = '▶';
+    };
+
+    mediaRecorder.start();
+    setTimeout(() => {
+      isPlaying = true;
+      video.play();
+      if (voiceTrack.loaded) { extraAudio.currentTime = voiceTrack.trimS; extraAudio.play(); }
+      if (songTrack.loaded) { bgSong.currentTime = songTrack.trimS; bgSong.play(); }
+      playbackLoop();
+    }, 200);
+  }
+
+  function stopExportRecording() {
+    isPlaying = false; video.pause(); extraAudio.pause(); bgSong.pause();
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  }
+
+  // --- PHOTO STUDIO ---
+  const pCanvas = document.getElementById('photoCanvas'), pCtx = pCanvas.getContext('2d');
+  let pImg = new Image(), pRot = 0, pFlip = false;
+
+  function loadPhoto(e) {
+    const file = e.target.files[0]; if (!file) return;
+    pImg.onload = () => {
+      document.getElementById('photoUploadBox').classList.add('hidden');
+      document.getElementById('photoWorkspace').classList.remove('hidden');
+      document.getElementById('globalSaveBtn').style.display = 'inline-block';
+      pRot = 0; pFlip = false; drawPhoto();
+    };
+    pImg.src = URL.createObjectURL(file);
+  }
+  function rotatePhoto() { pRot = (pRot + 90) % 360; drawPhoto(); }
+  function flipPhoto() { pFlip = !pFlip; drawPhoto(); }
+  function setPhotoPreset(type, btn) {
+    btn.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const b = document.getElementById('pBright'), c = document.getElementById('pContrast'), s = document.getElementById('pSat');
+    if (type === 'none') { b.value = 100; c.value = 100; s.value = 100; }
+    if (type === 'vivid') { b.value = 106; c.value = 122; s.value = 165; }
+    if (type === 'bw') { b.value = 105; c.value = 135; s.value = 0; }
+    if (type === 'warm') { b.value = 108; c.value = 112; s.value = 135; }
+    drawPhoto();
+  }
+  function drawPhoto() {
+    if (!pImg.width) return;
+    const swap = pRot === 90 || pRot === 270;
+    pCanvas.width = swap ? pImg.height : pImg.width; pCanvas.height = swap ? pImg.width : pImg.height;
+    const br = document.getElementById('pBright').value, ct = document.getElementById('pContrast').value;
+    const st = document.getElementById('pSat').value, bl = document.getElementById('pBlur').value;
+    pCtx.save();
+    pCtx.filter = `brightness(${br}%) contrast(${ct}%) saturate(${st}%) blur(${bl}px)`;
+    pCtx.translate(pCanvas.width / 2, pCanvas.height / 2);
+    pCtx.rotate((pRot * Math.PI) / 180);
+    if (pFlip) pCtx.scale(-1, 1);
+    pCtx.drawImage(pImg, -pImg.width / 2, -pImg.height / 2);
+    pCtx.restore();
+
+    const txt = document.getElementById('pText').value.trim();
+    const stk = document.getElementById('pSticker').value;
+    if (txt || stk) {
+      const fSize = Math.max(28, Math.round(pCanvas.width * 0.055));
+      pCtx.font = `bold ${fSize}px sans-serif`; pCtx.textAlign = 'center';
+      pCtx.fillStyle = '#fff'; pCtx.shadowColor = 'rgba(0,0,0,0.85)'; pCtx.shadowBlur = 10;
+      pCtx.fillText(`${stk ? stk + ' ' : ''}${txt}`, pCanvas.width / 2, pCanvas.height - fSize);
+    }
+  }
+  function downloadPhoto() {
+    const a = document.createElement('a');
+    a.href = pCanvas.toDataURL('image/jpeg', 0.92);
+    a.download = `Bolkar_Photo_${Date.now()}.jpg`; a.click();
+  }
+
+  // --- AUDIO RECORDER ---
+  let audioRec, audioChunks = [];
+  async function startAudioRec() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      audioRec = new MediaRecorder(stream);
+      audioRec.ondataavailable = e => audioChunks.push(e.data);
+      audioRec.onstop = () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        const player = document.getElementById('recordedAudioPlayer');
+        player.src = url; player.classList.remove('hidden');
+        const dl = document.getElementById('downloadAudioLink');
+        dl.href = url; dl.download = `Voice_Studio_${Date.now()}.webm`; dl.classList.remove('hidden');
+      };
+      audioRec.start();
+      document.getElementById('recStartBtn').disabled = true;
+      document.getElementById('recStopBtn').disabled = false;
+    } catch (e) { alert('Microphone permission allow karein.'); }
+  }
+  function stopAudioRec() {
+    if (audioRec && audioRec.state !== 'inactive') audioRec.stop();
+    document.getElementById('recStartBtn').disabled = false;
+    document.getElementById('recStopBtn').disabled = true;
+  }
+  function setAudioEffect(rate) {
+    const p = document.getElementById('recordedAudioPlayer');
+    p.playbackRate = rate; p.play();
+  }
+
+  // --- SCRIPT & PDF ---
+  function exportToPDF() {
+    const title = document.getElementById('pdfTitle').value || 'Bolkar Studio Document';
+    const body = document.getElementById('pdfBody').value || '';
+    const win = window.open('', '_blank');
+    win.document.write(`<html><head><title>${title}</title><style>body{font-family:sans-serif;padding:40px;line-height:1.6;}h1{border-bottom:2px solid #333;padding-bottom:10px;}</style></head><body><h1>${title}</h1><p style="white-space:pre-wrap;">${body}</p></body></html>`);
+    win.document.close();
+    win.print();
+  }
+</script>
+</body>
+</html>
